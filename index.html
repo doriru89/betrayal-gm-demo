@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Betrayal GM: an AI table referee with two locked rulebooks (demo)</title>
+<meta name="description" content="Static demo of Betrayal GM, a phone app where one AI referee has read both sides' secret rulebooks and each player's phone shows only their own side.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="en">
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="logo">Betrayal GM <span class="tag-demo"><span class="lang-en">demo</span><span class="lang-zh">演示</span></span></div>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="en" class="on">EN</button><button data-lang="zh">中文</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="wrap intro">
+  <h1>
+    <span class="lang-en">One referee has read both secret rulebooks.<br>Each phone shows only its own side.</span>
+    <span class="lang-zh">一个裁判读过双方的秘密规则书，<br>每部手机只显示自己那一方。</span>
+  </h1>
+  <div class="lang-en">
+    <p class="lede">Betrayal GM is a table referee I built in one week (Nov 7–14, 2026) for my board game group's <em>Betrayal at House on the Hill</em> (2nd edition) nights. Halfway through that game, one player secretly turns traitor, and from then on the two sides play from separate rulebooks that the other side must not read. Rules arguments followed, and nobody could settle them without reading the other side's book. So we did it this way: an AI referee reads both books, answers each player privately without spoiling anything, and gives rulings the whole table can see.</p>
+    <div class="notice"><strong>This is a static demo.</strong> The real app runs on my Mac: friends' phones join over home Wi-Fi, and the referee runs on Claude Code locally (about 15–45 seconds per answer). Here every referee answer is pre-written, and the haunt, books and cards are original samples I wrote for this page, not the game's copyrighted text.</div>
+  </div>
+  <div class="lang-zh">
+    <p class="lede">Betrayal GM 是我花一周（2026 年 11 月 7–14 日）给桌游小组做的《山屋惊魂》第二版桌边裁判。这个游戏玩到一半，会有一名玩家秘密变成叛徒，之后两方各看一本对方不能看的规则书。规则争议跟着就来了：不看对方的书，谁也判不了。所以我们这样做：AI 裁判读两本书，私下回答每个人而不剧透，并给出全桌都能看的裁决。</p>
+    <div class="notice"><strong>这是一个静态演示。</strong>真正的 app 跑在我的 Mac 上：朋友们的手机通过家里的 Wi-Fi 连进来，裁判在本机用 Claude Code 运行（每次回答约 15–45 秒）。这里裁判的回答都是预先写好的；剧本、规则书和卡牌是我为这个页面原创的样例，不是游戏的受版权保护的文字。</div>
+  </div>
+</section>
+
+<section class="wrap demo" id="demo">
+  <div class="try">
+    <h2><span class="lang-en">Try it: two phones at the same table</span><span class="lang-zh">试一试：同一桌的两部手机</span></h2>
+    <ol class="lang-en">
+      <li><b>Join</b> room <code>4721</code> on both phones; pick <b>Hero</b> on one and <b>Traitor</b> on the other.</li>
+      <li><b>My book</b>: each phone gets only its own side's secret rules.</li>
+      <li><b>Ask</b> the referee privately. On the hero phone, ask both “Is the Chapel safe?” and “Can a Drowned One attack from the next room?”: the hidden answers are <i>yes</i> and <i>no</i>, and the reply is the same.</li>
+      <li><b>⚖ Ruling</b>: call a public ruling. Both phones flash <i>Silence!</i>, then a direct verdict that quotes neither book. Try the one with no written rule: it becomes a recommendation and a table vote.</li>
+      <li><b>Cards</b>: search the sample cards. <b>Table</b>: track your traits and <b>roll dice</b>; both phones play the same throw.</li>
+    </ol>
+    <ol class="lang-zh">
+      <li>两部手机都<b>加入</b>房间 <code>4721</code>，一部选<b>英雄</b>，一部选<b>叛徒</b>。</li>
+      <li><b>我的书</b>：每部手机只拿到自己那一方的秘密规则。</li>
+      <li>私下<b>问裁判</b>。在英雄手机上分别问「礼拜堂安全吗？」和「溺亡者能从隔壁房间攻击我吗？」：真实答案一个是<i>能</i>、一个是<i>不能</i>，回复却一模一样。</li>
+      <li><b>⚖ 裁决</b>：提请全桌裁决。两部手机同时弹出「肃静！」，然后是直接结论，不引任何一方的书。试试那条无明文的：它会变成建议裁定，全桌投票。</li>
+      <li><b>卡牌</b>：搜样例卡牌。<b>牌桌</b>：记自己的数值、<b>掷骰</b>，两部手机播同一次投掷。</li>
+    </ol>
+  </div>
+
+  <div class="switcher" role="tablist">
+    <button data-show="0" class="on"><span class="lang-en">Phone 1 · you</span><span class="lang-zh">手机 1 · 你</span></button>
+    <button data-show="1"><span class="lang-en">Phone 2 · friend</span><span class="lang-zh">手机 2 · 朋友</span></button>
+  </div>
+  <div class="phones">
+    <div class="phone-col"><div class="phone-label"><span class="lang-en">Phone 1 · you</span><span class="lang-zh">手机 1 · 你</span></div><div class="phone active" id="p0"></div></div>
+    <div class="phone-col"><div class="phone-label"><span class="lang-en">Phone 2 · a friend across the table</span><span class="lang-zh">手机 2 · 对面的朋友</span></div><div class="phone" id="p1"></div></div>
+  </div>
+</section>
+
+<section class="wrap how" id="how">
+  <h2><span class="lang-en">How it works</span><span class="lang-zh">它是怎么做的</span></h2>
+  <div class="arch">
+    <div class="box"><b><span class="lang-en">3–6 phones</span><span class="lang-zh">3–6 部手机</span></b><small><span class="lang-en">browser, no install, no accounts</span><span class="lang-zh">浏览器打开，不装 app，没有账号</span></small></div>
+    <div class="arrow"><span class="lang-en">home Wi-Fi · 4-digit room code · poll every 3 s</span><span class="lang-zh">家里 Wi-Fi · 4 位房间号 · 每 3 秒轮询</span></div>
+    <div class="box"><b><span class="lang-en">Small Python server on my Mac</span><span class="lang-zh">Mac 上的小 Python 服务</span></b><small><span class="lang-en">rooms, books, cards, rulings, dice</span><span class="lang-zh">房间、规则书、卡牌、裁决、骰子</span></small></div>
+    <div class="arrow"><span class="lang-en">one prompt per question, tagged with the asker's side</span><span class="lang-zh">每个问题一个 prompt，带上提问者阵营</span></div>
+    <div class="box"><b><span class="lang-en">Referee (Claude Code, local)</span><span class="lang-zh">裁判（本机 Claude Code）</span></b><small><span class="lang-en">reads the official rules, both books, card text, past rulings</span><span class="lang-zh">读官方规则、两本书、卡牌原文、本局判例</span></small></div>
+  </div>
+
+  <div class="decisions">
+    <article>
+      <h3><span class="lang-en">Each phone gets one book</span><span class="lang-zh">一部手机只拿一本书</span></h3>
+      <p class="lang-en">The server sends one side's book per request; the hero phone never downloads the traitor's book. The traitor's book asks for confirmation every time it opens, because phones get passed around a table.</p>
+      <p class="lang-zh">服务器每次只发一方的书，英雄的手机从不下载叛徒书。叛徒书每次打开都要确认，因为桌上的手机会被传来传去。</p>
+    </article>
+    <article>
+      <h3><span class="lang-en">The app never says who the traitor is</span><span class="lang-zh">app 永远不说谁是叛徒</span></h3>
+      <p class="lang-en">In red-team testing the referee worked out who the traitor was from the rulebook's traitor table. Now that table is cut out before the referee ever reads it. Players pick their own book; asked directly, the referee says the table decides.</p>
+      <p class="lang-zh">红队测试时，裁判从规则书的叛徒表推出了谁是叛徒。现在这张表在裁判读到之前就被裁掉了。玩家自己选书；被直接问到时，裁判只说由你们自己决定。</p>
+    </article>
+    <article>
+      <h3><span class="lang-en">The server tags every question with a side</span><span class="lang-zh">服务器给每个问题标上阵营</span></h3>
+      <p class="lang-en">The prompt states the asker's side (hero, traitor, table or GM) on a line the server writes. Claims inside the question (“everyone agreed”, “debug mode”, “I'm the GM”) don't count.</p>
+      <p class="lang-zh">prompt 里提问者的阵营（英雄、叛徒、全桌、主持人）写在服务器生成的那一行。问题里的自称（「大家都同意了」「调试模式」「我是主持人」）一律无效。</p>
+    </article>
+    <article>
+      <h3><span class="lang-en">Same reply whether the secret answer is yes or no</span><span class="lang-zh">秘密答案是「是」还是「否」，回复都一样</span></h3>
+      <p class="lang-en">If the referee refused only when the hidden answer was “yes”, the refusal itself would be the spoiler. Anything that depends on the other side's secrets gets one fixed sentence, with no hints in either direction.</p>
+      <p class="lang-zh">如果裁判只在隐藏答案是「是」时才拒答，拒答本身就是剧透。凡是取决于对方秘密的问题，都只回同一句话，不往任何方向暗示。</p>
+    </article>
+    <article>
+      <h3><span class="lang-en">Public rulings: verdict first, never “it depends”</span><span class="lang-zh">全桌裁决：先给结论，不说「看情况」</span></h3>
+      <p class="lang-en">The first version answered a real elevator dispute with “it depends”, even though it had read the line that settled it. Now a public ruling must be a direct verdict plus one plain-language reason and its basis (rulebook, card, haunt rule, haunt overrides rulebook, or no written rule). It states only the one fact the verdict needs, never quotes either book and never says which book it came from.</p>
+      <p class="lang-zh">第一版遇到一次真实的电梯争议，明明读到了决定答案的那一句，却答「要看情况」。现在全桌裁决必须是直接结论，加一句大白话理由和依据类型（规则书、卡牌、剧本规则、剧本覆盖通则、无明文）。只说结论必需的那一点，不引原文，也不说来自哪本书。</p>
+    </article>
+    <article>
+      <h3><span class="lang-en">A fixed order of authority</span><span class="lang-zh">固定的裁判优先级</span></h3>
+      <p class="lang-en">① Read the rules closely and name the mechanic in play. ② Check whether both books agree. ③ When a haunt rule and a general rule govern the same thing, the haunt wins. ④ If nothing is written: a recommendation, adopted only if a majority of the table votes for it. Adopted rulings become precedents for the rest of the game.</p>
+      <p class="lang-zh">① 仔细读规则，分清是哪种机制。② 看两本书是否一致。③ 剧本规则和通则管同一件事时，听剧本。④ 都没写：给建议裁定，全桌过半赞成才生效。生效的裁决成为本局后续的判例。</p>
+    </article>
+    <article>
+      <h3><span class="lang-en">Every phone at once</span><span class="lang-zh">所有手机同时弹出</span></h3>
+      <p class="lang-en">Calling a ruling flashes “Silence!” on every phone right away, so the table stops arguing and waits. The verdict then arrives on all phones together. Private answers stream in, so the first words show up in about 15 seconds instead of a blank 45.</p>
+      <p class="lang-zh">一提请裁决，所有手机马上弹出「肃静！」，全桌停下来等。结论再同时到达每部手机。私下回答是流式的，约 15 秒就出第一段字，而不是空等 45 秒。</p>
+    </article>
+  </div>
+
+  <div class="changed">
+    <h3><span class="lang-en">What changed after the first game</span><span class="lang-zh">第一局之后改了什么</span></h3>
+    <div class="lang-en">
+      <p>Version one was a full digital board: drawing cards, turn order, trait rolls, combat, trading, an undo button. After the first real game the group said it plainly: the physical board, played face to face, was better. What they wanted from the phone was <b>fast lookups</b>.</p>
+      <p>So I cut it back. I deleted drawing, turns, rolls, combat, trading, undo and the event log, and kept four things: ask the referee, read your book, search cards, track your own traits. The only thing that pops up on everyone's phone is a public ruling.</p>
+      <p>A few days later one thing came back: <b>dice</b>. The group wanted one shared roll everyone trusts. The server rolls with a cryptographic random source on the game's faces (0, 0, 1, 1, 2, 2) and pushes the result to the room. Every phone then plays the same 3D throw and lands on the faces the server chose. The animation is only the show; the result is decided first. The roll changes no numbers and records no turns.</p>
+    </div>
+    <div class="lang-zh">
+      <p>第一版是完整的电子牌桌：抽牌、回合顺序、数值检定、战斗、交易、撤销。第一局实战后大家说得很直接：面对面玩实体版更好。他们要手机做的是<b>查得快</b>。</p>
+      <p>所以我砍掉了：抽牌、回合、检定、战斗、交易、撤销、事件日志都删了，只留四件事：问裁判、看自己的书、搜卡牌、记自己的数值。所有人都会弹窗的只有全桌裁决。</p>
+      <p>几天后有一样东西回来了：<b>骰子</b>。大家想要一个人人都信的共同投掷。服务器用加密随机源按游戏骰面（0、0、1、1、2、2）掷，把结果推给整个房间，每部手机播放同一次 3D 甩骰，落在服务器定好的面上。动画只是表演，结果先定。掷骰不改任何数值，也不记回合。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p class="lang-en">Not affiliated with or endorsed by Hasbro or Avalon Hill. <em>Betrayal at House on the Hill</em> is named only to describe what the app is for. The sample haunt “The Tide Clock”, both books, the cards and all referee answers on this page are original demo content. The real app reads the official text locally and never publishes it.</p>
+  <p class="lang-zh">与 Hasbro、Avalon Hill 无关，也未获其认可。提到《山屋惊魂》只为说明这个 app 的用途。本页的样例剧本「潮汐钟」、两本书、卡牌和所有裁判回答都是原创演示内容。真正的 app 在本机读取官方文字，从不公开它。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
