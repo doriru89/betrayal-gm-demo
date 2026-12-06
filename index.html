@@ -7,32 +7,35 @@
 <meta name="description" content="A phone referee for a haunted-house board game where one friend turns traitor halfway through. Watch it, then take a seat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0b0909; --ink2:#141011; --bone:#e8e0d2; --bone2:#bfb4a3; --muted:#8e8476;
-  --gold:#b8955a; --line:rgba(232,224,210,.14);
-  --blood:#e04a3c; --blood-deep:#7d1712;
-  --gm:#d8cdb8; --hero:#7fa7d8; --traitor:#e0574b; --tech:#8fbf9f;
+  /* palette A, Ink & Oxblood: near-monochrome ink and bone; oxblood only for large text, borders, one action */
+  --ink:#0E0C0B; --ink2:#181513; --bone:#E8E1D5; --bone2:#C9C0B3; --muted:#9A9087;
+  --line:rgba(232,225,213,.12);
+  --blood:#B5574C; --blood-deep:#7A2E2A;
+  --gm:#D9CBB0; --hero:#8FA8C8; --traitor:#C9786B;
+  --ease:cubic-bezier(.23,1,.32,1);
 }
 *{box-sizing:border-box}
 html{background:var(--ink)}
-body{margin:0;color:var(--bone);font:16px/1.6 Inter,system-ui,sans-serif;background:var(--ink);min-height:100vh;
+body{margin:0;color:var(--bone);font:17px/1.65 Spectral,Georgia,serif;background:var(--ink);min-height:100vh;
   background-image:
-    radial-gradient(1100px 650px at 50% -10%, rgba(184,149,90,.10), transparent 60%),
-    radial-gradient(900px 600px at 50% 115%, rgba(125,23,18,.22), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23b8955a' stroke-opacity='.05' stroke-width='1.2'%3E%3Cpath d='M60 10c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M60 90c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M0 80c18-18 42-18 60 0c-18 18-42 18-60 0zM60 80c18-18 42-18 60 0c-18 18-42 18-60 0z'/%3E%3Ccircle cx='60' cy='80' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+    radial-gradient(1100px 650px at 50% -10%, rgba(232,225,213,.05), transparent 60%),
+    radial-gradient(900px 600px at 50% 115%, rgba(122,46,42,.18), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23E8E1D5' stroke-opacity='.035' stroke-width='1.2'%3E%3Cpath d='M60 10c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M60 90c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M0 80c18-18 42-18 60 0c-18 18-42 18-60 0zM60 80c18-18 42-18 60 0c-18 18-42 18-60 0z'/%3E%3Ccircle cx='60' cy='80' r='4'/%3E%3C/g%3E%3C/svg%3E")}
 a{color:var(--bone)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 header{text-align:center;padding:60px 0 26px}
-.kicker{font:500 12px/1 Inter;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
-h1{font:400 clamp(46px,8vw,92px)/1 "IM Fell English SC",Georgia,serif;margin:14px 0 8px;color:#f1eadc;text-shadow:0 2px 0 #000,0 0 34px rgba(212,54,43,.18)}
-.tag{font:italic 400 clamp(19px,2.4vw,25px)/1.45 "IM Fell English",Georgia,serif;color:var(--bone2);margin:0 auto;max-width:760px}
-.blood{color:var(--blood);font-style:normal;font-family:"IM Fell English SC",Georgia,serif;letter-spacing:.02em;text-shadow:0 0 18px rgba(212,54,43,.35)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
-.btn{display:inline-flex;align-items:center;gap:10px;font:600 16px Inter;text-decoration:none;border-radius:10px;padding:14px 22px;border:1px solid var(--line);color:var(--bone);background:rgba(232,224,210,.04)}
-.btn.main{background:linear-gradient(180deg,#b3261e,#7d1712);border-color:#c8392f;color:#fff;box-shadow:0 10px 30px rgba(125,23,18,.45)}
-.btn:hover{filter:brightness(1.1)}
+h1{font:400 clamp(46px,8vw,92px)/1 "IM Fell English SC",Georgia,serif;margin:14px 0 8px;color:#f1eadc;text-shadow:0 2px 0 #000}
+.tag{font:italic 400 clamp(19px,2.2vw,23px)/1.55 Spectral,Georgia,serif;color:var(--bone2);margin:0 auto;max-width:760px}
+.blood{color:var(--blood);font-style:normal;font-family:"IM Fell English SC",Georgia,serif;letter-spacing:.02em}
+.cta{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:center;margin-top:30px}
+.btn{display:inline-flex;align-items:center;font:500 16px Spectral,Georgia,serif;letter-spacing:.03em;text-decoration:none;padding:6px 0;border:0;border-bottom:1px solid var(--line);color:var(--bone2);background:none;transition:color .25s var(--ease),border-color .25s var(--ease)}
+.btn.main{color:var(--bone);border:1px solid var(--bone);border-radius:2px;padding:11px 20px;transition:background .25s var(--ease),border-color .25s var(--ease)}
+.btn.main:hover{background:var(--blood-deep);border-color:var(--blood)}
+.btn:not(.main):hover{color:var(--bone);border-color:var(--bone2)}
+.btn:focus-visible{outline:1px solid var(--bone);outline-offset:4px}
 .roles{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--bone2)}
 .roles span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;background:currentColor}
 .r-gm{color:var(--gm)} .r-hero{color:var(--hero)} .r-traitor{color:var(--traitor)}
@@ -44,19 +47,19 @@ h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0
 .film video{display:block;width:100%;height:auto}
 .reel{position:relative;overflow:hidden;height:420px;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;transition:transform .7s cubic-bezier(.22,1,.36,1);will-change:transform}
-.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(20,16,17,.6);cursor:pointer;transition:border-color .4s,background .4s,opacity .5s,transform .5s;opacity:.12;transform:scale(.96)}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(24,21,19,.7);cursor:pointer;transition:border-color .4s,background .4s,opacity .5s,transform .5s;opacity:.12;transform:scale(.96)}
 .step.near{opacity:.5}
 .step.on{opacity:1;transform:none}
 .step:hover{border-color:rgba(232,224,210,.3)}
-.step.on{border-color:var(--blood);background:rgba(125,23,18,.16)}
+.step.on{border-color:rgba(181,87,76,.65);background:var(--ink2)}
 .step .hd{display:flex;align-items:baseline;gap:10px}
 .step .n{font:400 18px/1 "IM Fell English SC",serif;color:var(--blood);min-width:16px}
 .step b{font:400 21px/1.2 "IM Fell English SC",Georgia,serif;color:#f1eadc;font-weight:400}
 .step .who{margin-left:auto;display:flex;gap:6px;flex:none}
 .step .who i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
 .step p{margin:6px 0 0;color:var(--bone2);font-size:14.5px}
-.step .tech{margin-top:6px;font-size:13.5px;color:var(--tech)}
-.step .tech:before{content:"Under the hood · ";font-weight:600;letter-spacing:.02em}
+.step .tech{margin-top:8px;font-size:14px;color:var(--bone);border-left:2px solid var(--blood);padding-left:10px}
+.step .tech:before{content:"Under the hood: ";font-style:italic;color:var(--muted)}
 .step:not(.on) .tech{display:none}
 .mid{text-align:center;margin-top:30px}
 footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
@@ -68,19 +71,24 @@ footer p{max-width:760px;margin:6px auto}
   animation:drift 70s ease-in-out infinite alternate}
 .fog i+i{bottom:auto;top:-18%;height:40%;opacity:.07;animation-duration:95s;animation-direction:alternate-reverse}
 @keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.candle{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .6s var(--ease);
+  background:radial-gradient(circle 340px at var(--cx,50%) var(--cy,40%),rgba(255,198,140,.05),transparent 70%),
+             radial-gradient(circle 760px at var(--cx,50%) var(--cy,40%),transparent 45%,rgba(0,0,0,.22) 100%)}
+.candle.on{opacity:1}
+@media (pointer:coarse){.candle{display:none}}
 header,section,footer{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} .fog i{animation:none} }
 </style>
 </head>
 <body>
 <div class="fog" aria-hidden="true"><i></i><i></i></div>
+<div class="candle" aria-hidden="true"></div>
 <header class="wrap">
-  <div class="kicker">A table referee for game night</div>
   <h1>Betrayal GM</h1>
   <p class="tag">In <i>Betrayal at House on the Hill</i>, one friend secretly turns traitor halfway through, and each side plays from a secret book. This app gives the table one <span class="blood">AI referee</span> that has read both books, and gives each phone only its own side.</p>
   <div class="cta">
-    <a class="btn main" href="play.html">▶ Try the live demo</a>
-    <a class="btn" href="#watch">Watch it in under a minute ↓</a>
+    <a class="btn main" href="play.html">Try the live demo</a>
+    <a class="btn" href="#watch">Watch a game in under a minute</a>
   </div>
   <div class="roles"><span class="r-gm">The GM: runs the table</span><span class="r-hero">A hero: Heroes’ book only</span><span class="r-traitor">The traitor: Traitor’s book only</span></div>
 </header>
@@ -92,7 +100,7 @@ header,section,footer{position:relative;z-index:1}
     <div class="film"><video id="vid" controls playsinline preload="metadata" poster="media/poster.jpg" src="media/betrayal-gm-demo.mp4"></video></div>
     <div class="reel" id="reel"><ol class="steps" id="steps"></ol></div>
   </div>
-  <div class="mid"><a class="btn main" href="play.html">▶ Try the live demo: three phones, one room</a></div>
+  <div class="mid"><a class="btn main" href="play.html">Try the live demo: three phones, one room</a></div>
 </section>
 <footer class="wrap">
   <p>Built by Austin Zheng for his own game group. The real app runs on his Mac: friends' phones join over home Wi-Fi, and the referee reads the official rulebook and both haunt books through Claude Code.</p>
@@ -118,6 +126,11 @@ header,section,footer{position:relative;z-index:1}
   new ResizeObserver(fit).observe(film); addEventListener('resize', fit);
   items.forEach(el => el.onclick = () => { v.currentTime = STEPS[+el.dataset.i].t; v.play().catch(() => {}); mark(); });
   v.addEventListener('timeupdate', mark); mark();
+  // a faint candle at the pointer: it warms the background only, never the text
+  const cd = document.querySelector('.candle'); let raf = 0, px = 0, py = 0;
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; cd.style.setProperty('--cx', px + 'px'); cd.style.setProperty('--cy', py + 'px'); cd.classList.add('on'); }); }, { passive: true });
+  document.addEventListener('mouseleave', () => cd.classList.remove('on'));
 })();
 </script>
 </body>
