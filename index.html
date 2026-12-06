@@ -26,7 +26,7 @@ body{margin:0;color:var(--bone);font:17px/1.65 Spectral,Georgia,serif;background
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23E8E1D5' stroke-opacity='.035' stroke-width='1.2'%3E%3Cpath d='M60 10c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M60 90c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M0 80c18-18 42-18 60 0c-18 18-42 18-60 0zM60 80c18-18 42-18 60 0c-18 18-42 18-60 0z'/%3E%3Ccircle cx='60' cy='80' r='4'/%3E%3C/g%3E%3C/svg%3E")}
 a{color:var(--bone)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header{text-align:center;padding:60px 0 26px}
+header{text-align:center;padding:60px 0 40px}
 h1{font:400 clamp(46px,8vw,92px)/1 "IM Fell English SC",Georgia,serif;margin:14px 0 8px;color:#f1eadc;text-shadow:0 2px 0 #000}
 .tag{font:italic 400 clamp(19px,2.2vw,23px)/1.55 Spectral,Georgia,serif;color:var(--bone2);margin:0 auto;max-width:760px}
 .blood{color:var(--blood);font-style:normal;font-family:"IM Fell English SC",Georgia,serif;letter-spacing:.02em}
@@ -36,8 +36,10 @@ h1{font:400 clamp(46px,8vw,92px)/1 "IM Fell English SC",Georgia,serif;margin:14p
 .btn.main:hover{background:var(--blood-deep);border-color:var(--blood)}
 .btn:not(.main):hover{color:var(--bone);border-color:var(--bone2)}
 .btn:focus-visible{outline:1px solid var(--bone);outline-offset:4px}
-.roles{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--bone2)}
-.roles span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px;background:currentColor}
+.roles{display:flex;gap:12px 22px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--bone2)}
+.roles span{display:inline-flex;align-items:center;gap:9px}
+.face{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px currentColor}
+.mono{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px currentColor;font:400 13px/1 "IM Fell English SC",serif}
 .r-gm{color:var(--gm)} .r-hero{color:var(--hero)} .r-traitor{color:var(--traitor)}
 section{padding:26px 0 40px}
 h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0 0 6px;color:#f1eadc}
@@ -56,7 +58,8 @@ h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0
 .step .n{font:400 18px/1 "IM Fell English SC",serif;color:var(--blood);min-width:16px}
 .step b{font:400 21px/1.2 "IM Fell English SC",Georgia,serif;color:#f1eadc;font-weight:400}
 .step .who{margin-left:auto;display:flex;gap:6px;flex:none}
-.step .who i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.step .who{gap:0}
+.step .who .face,.step .who .mono{width:22px;height:22px;margin-left:-5px;box-shadow:0 0 0 1.5px currentColor,0 0 0 3px var(--ink2);font-size:10px;background:var(--ink2)}
 .step p{margin:6px 0 0;color:var(--bone2);font-size:14.5px}
 .step .tech{margin-top:8px;font-size:14px;color:var(--bone);border-left:2px solid var(--blood);padding-left:10px}
 .step .tech:before{content:"Under the hood: ";font-style:italic;color:var(--muted)}
@@ -69,7 +72,6 @@ footer p{max-width:760px;margin:6px auto}
 .fog i{position:absolute;left:-30%;width:160%;height:55%;bottom:-12%;filter:blur(38px);opacity:.16;
   background:radial-gradient(40% 60% at 20% 60%,#9aa3a8,transparent 70%),radial-gradient(35% 50% at 60% 70%,#7f878c,transparent 70%),radial-gradient(30% 45% at 90% 55%,#a9b0b3,transparent 70%);
   animation:drift 70s ease-in-out infinite alternate}
-.fog i+i{bottom:auto;top:-18%;height:40%;opacity:.07;animation-duration:95s;animation-direction:alternate-reverse}
 @keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
 .candle{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .6s var(--ease);
   background:radial-gradient(circle 340px at var(--cx,50%) var(--cy,40%),rgba(255,198,140,.05),transparent 70%),
@@ -81,7 +83,7 @@ header,section,footer{position:relative;z-index:1}
 </style>
 </head>
 <body>
-<div class="fog" aria-hidden="true"><i></i><i></i></div>
+<div class="fog" aria-hidden="true"><i></i></div>
 <div class="candle" aria-hidden="true"></div>
 <header class="wrap">
   <h1>Betrayal GM</h1>
@@ -90,7 +92,7 @@ header,section,footer{position:relative;z-index:1}
     <a class="btn main" href="play.html">Try the live demo</a>
     <a class="btn" href="#watch">Watch a game in under a minute</a>
   </div>
-  <div class="roles"><span class="r-gm">The GM: runs the table</span><span class="r-hero">A hero: Heroes’ book only</span><span class="r-traitor">The traitor: Traitor’s book only</span></div>
+  <div class="roles"><span class="r-gm"><i class="mono" aria-hidden="true">GM</i>The GM runs the table</span><span class="r-hero"><img class="face" src="media/faces/vivian_lopez.png" alt="">Vivian, a hero, reads the Heroes’ book</span><span class="r-traitor"><img class="face" src="media/faces/professor_longfellow.png" alt="">Longfellow, the traitor, reads the Traitor’s book</span></div>
 </header>
 
 <section class="wrap" id="watch">
@@ -111,8 +113,9 @@ header,section,footer{position:relative;z-index:1}
   // t = where the step starts in the video (seconds); who = phones that matter in that step
   const STEPS = [{"t": 1.8, "title": "Everyone takes a seat", "who": ["gm", "hero", "traitor"], "what": "One phone joins as the GM; each player picks a character and a seat, matching where they sit at the real table.", "tech": "Each phone is one identity. The server keeps seats and traits, and never stores who is on which side."}, {"t": 5.13, "title": "The haunt begins", "who": ["hero", "traitor"], "what": "The table picks the haunt. Each player opens only their own side’s book; the traitor confirms first.", "tech": "The server sends one side’s book per request. The other book never reaches the phone."}, {"t": 17.43, "title": "One roll, every phone", "who": ["gm", "hero", "traitor"], "what": "A hero rolls four dice. Every phone at the table plays the same throw.", "tech": "The roll happens once, on the server, with secure randomness; phones only animate the result, so nobody can quietly re-roll."}, {"t": 25.77, "title": "The traitor asks privately", "who": ["traitor"], "what": "The traitor checks the Wet Rope card, then asks the referee about it. Only the traitor’s phone gets the answer.", "tech": "The referee reads both books for every question but answers for the asker’s side. Anything that depends on the other side’s secrets gets the same sentence whether the hidden answer is yes or no."}, {"t": 32.33, "title": "A hero calls a table ruling", "who": ["gm", "hero", "traitor"], "what": "The hero disputes it. Every phone flashes “Silence!”, then shows one ruling: a direct verdict and its basis.", "tech": "Verdict first, never “it depends”. It quotes neither book and becomes a numbered precedent for the rest of the game; with no written rule, the table votes."}, {"t": 46.0, "title": "Search a card, take it", "who": ["hero"], "what": "The hero types the initials “oc” and puts the Oilskin Coat in front of her seat.", "tech": "Search matches names and initials (pinyin initials in the Chinese app). One physical card sits in front of one seat."}, {"t": 50.33, "title": "Across the table", "who": ["traitor"], "what": "The traitor taps the hero’s portrait and sees her traits and cards, without leaning across the table.", "tech": "Traits and cards are shared table state, polled by every phone."}];
   const C = { gm: 'var(--gm)', hero: 'var(--hero)', traitor: 'var(--traitor)' };
+  const F = { hero: 'vivian_lopez', traitor: 'professor_longfellow' }, N = { gm: 'The GM', hero: 'Vivian (hero)', traitor: 'Longfellow (traitor)' };
   const ol = document.getElementById('steps'), v = document.getElementById('vid');
-  ol.innerHTML = STEPS.map((s, i) => `<li class="step" data-i="${i}"><div class="hd"><span class="n">${i + 1}</span><b>${s.title}</b><span class="who">${s.who.map(w => `<i style="color:${C[w]}" title="${w}"></i>`).join('')}</span></div><p>${s.what}</p><div class="tech">${s.tech}</div></li>`).join('');
+  ol.innerHTML = STEPS.map((s, i) => `<li class="step" data-i="${i}"><div class="hd"><span class="n">${i + 1}</span><b>${s.title}</b><span class="who" aria-label="${s.who.map(w => N[w]).join(', ')}">${s.who.map(w => w === 'gm' ? `<i class="mono" style="color:${C[w]}" title="${N[w]}">GM</i>` : `<img class="face" style="color:${C[w]}" src="media/faces/${F[w]}.png" alt="" title="${N[w]}">`).join('')}</span></div><p>${s.what}</p><div class="tech">${s.tech}</div></li>`).join('');
   const items = [...ol.children];
   // three steps in view: the one playing, centred, with the previous and the next one either side
   const reel = document.getElementById('reel'), film = document.querySelector('.film');
