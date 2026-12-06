@@ -64,6 +64,14 @@ h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0
 .step .tech{margin-top:8px;font-size:14px;color:var(--bone);border-left:2px solid var(--blood);padding-left:10px}
 .step .tech:before{content:"Under the hood: ";font-style:italic;color:var(--muted)}
 .step:not(.on) .tech{display:none}
+.rules{max-width:1000px;margin:0 auto}
+.rules h2{margin-bottom:6px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px 40px;padding:22px 0;border-top:1px solid var(--line)}
+.rule:first-of-type{border-top-color:rgba(181,87,76,.45)}
+.rule h3{margin:0;font:400 clamp(21px,2.4vw,26px)/1.25 "IM Fell English SC",Georgia,serif;color:#f1eadc}
+.rule p{margin:0;color:var(--bone2);font-size:16px}
+.rule q{display:block;margin-top:10px;font-style:italic;color:var(--muted);font-size:15px;quotes:"“" "”"}
+@media (max-width:760px){ .rule{grid-template-columns:1fr} }
 .mid{text-align:center;margin-top:30px}
 footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
 footer p{max-width:760px;margin:6px auto}
@@ -103,6 +111,16 @@ header,section,footer{position:relative;z-index:1}
     <div class="reel" id="reel"><ol class="steps" id="steps"></ol></div>
   </div>
   <div class="mid"><a class="btn main" href="play.html">Try the live demo: three phones, one room</a></div>
+</section>
+<section class="wrap rules" id="rules">
+  <h2>Three rules it never breaks</h2>
+  <p class="sub">Each one came from the table. Quotes are from the group, translated from Chinese.</p>
+  <div class="rule"><h3>A hero never sees the Traitor’s book, and the traitor never sees the Heroes’ book</h3>
+    <p>The server sends one side’s book per request, the traitor confirms every time they open theirs, and a private answer from the referee keeps the other side’s secrets.<q>Never let a hero see the traitor’s book, or the other way round.</q></p></div>
+  <div class="rule"><h3>The app never says who the traitor is</h3>
+    <p>Nothing in the interface or the data names a traitor. The rulebook’s traitor tables are cut before they reach the referee; asked, it says the table decides.<q>You don’t need to define the traitor. We assign it ourselves.</q></p></div>
+  <div class="rule"><h3>A table ruling gives a straight answer and spoils nobody</h3>
+    <p>In one game the referee had read the deciding line and still answered “it depends”. Now every phone gets a verdict first and the one fact behind it, never a quote or which book it came from.<q>A ruling should give a direct answer. And it can’t spoil either side; everyone sees it.</q></p></div>
 </section>
 <footer class="wrap">
   <p>Built by Austin Zheng for his own game group. The real app runs on his Mac: friends' phones join over home Wi-Fi, and the referee reads the official rulebook and both haunt books through Claude Code.</p>
