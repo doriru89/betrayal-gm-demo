@@ -30,9 +30,9 @@ Object.assign(steps, {
 Object.assign(steps, {
   async toTable(p) { await p.locator('#back:visible, #cardsBack:visible').first().click(); await p.waitForTimeout(600); },
   async roll(p, n) { await p.click('#bDice'); await p.waitForTimeout(700); await p.click(`[data-n="${n}"]`); },
-  async searchCard(p, q) {
+  async searchCard(p, q, delay = 160) {
     await p.click('#bCards'); await p.waitForTimeout(600);
-    await p.locator('#cardQ').pressSequentially(q, { delay: 160 });
+    await p.locator('#cardQ').pressSequentially(q, { delay });
     await p.waitForTimeout(500);
   },
   async openCard(p, name) { const d = p.locator('details', { has: p.locator('summary b', { hasText: name }) }).first(); if (!(await d.evaluate(e => e.open))) await d.locator('summary').click(); await p.waitForTimeout(500); return d; },

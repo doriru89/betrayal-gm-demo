@@ -11,6 +11,8 @@ const b = await chromium.launch({ args: ['--enable-gpu-rasterization', '--disabl
 // clear the room first, outside the recording
 { const c = await b.newContext(); const p = await c.newPage(); await p.goto(BASE + '?as=gm'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('demo.dice', '2,1,2,0'); }); await c.storageState({ path: 'rec/empty.json' }); await c.close(); }
 const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, storageState: 'rec/empty.json'});
+// every tap, so the cut can draw a ring where the finger landed
+await ctx.addInitScript(() => { window.__taps = []; addEventListener('pointerdown', e => window.__taps.push([Date.now(), e.clientX, e.clientY]), true); });
 const ph = {};
 const frames = { gm: [], hero: [], traitor: [] };
 for (const k of ['gm', 'hero', 'traitor']) {
@@ -86,12 +88,13 @@ await steps.toTable(ph.traitor);
 await T(600);
 
 mark('search');
-await steps.searchCard(ph.hero, 'oc');
+await steps.searchCard(ph.hero, 'oc', 450);
+await T(700);
 await steps.openCard(ph.hero, 'Oilskin Coat');
-await T(600);
+await T(900);
 mark('take');
 await steps.take(ph.hero, 'Oilskin Coat');
-await T(1600);
+await T(2200);
 mark('take_end');
 await steps.toTable(ph.hero);
 await T(600);
@@ -113,6 +116,8 @@ await stamp('Ruling!'); mark('verdict');
 await T(7000);
 mark('end');
 
+const taps = await ph[ONLY].evaluate(() => window.__taps);
+writeFileSync(`rec/taps-${ONLY}.json`, JSON.stringify(taps.map(([t, x, y]) => [+((t - t0) / 1000).toFixed(3), Math.round(x), Math.round(y)])));
 await ctx.close(); await b.close();
 // frames -> constant 30 fps H.264, every phone on the same clock (t0)
 const start = t0 / 1000, end = start + marks.end + 0.5;
