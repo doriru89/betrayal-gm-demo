@@ -1,0 +1,217 @@
+/* Table UI (D60 simplified table): role pick, round table with 6 seats and three piles, seat / card / GM sheets,
+   the card page's chips and 加入 / 拿掉. Uses only the theme variables from index.html :root (D52 palette:
+   --bg --card --line --ink --muted --acc …). No side colours on the table (DESIGN.md). */
+body.ontable .fab,body.onjoin .fab{display:none}
+.tcolor-red{--cc:#c8504b}.tcolor-yellow{--cc:#d8b23a}.tcolor-green{--cc:#5aa36a}
+.tcolor-blue{--cc:#4f84c9}.tcolor-white{--cc:#d9d9d9}.tcolor-purple{--cc:#9a6cc4}
+
+/* ---------- role pick ---------- */
+.jhead{padding:18px 0 6px}
+.jhead h1{font-size:24px;color:var(--acc2)}
+.jhead p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.jsteps{display:flex;gap:6px;margin:10px 0 4px}
+.jsteps i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.jsteps i.on{background:var(--acc)}
+.roles{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.role{display:block;width:100%;text-align:left;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.role b{display:block;font-size:20px;color:var(--acc2)}
+.role span{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.45}
+.role:disabled{opacity:.45;cursor:default}
+.role:not(:disabled):active{background:var(--card2)}
+.ccard{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--cc)}
+.face{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:12px;border:1px solid transparent;background:var(--card2);cursor:pointer;min-height:150px}
+.face img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--cc);background:#000}
+.face b{font-size:15px;color:var(--ink);text-align:center;line-height:1.25}
+.face .st4{font-size:12px;color:var(--ink2);letter-spacing:.02em}
+.face.sel{border-color:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc2)}
+.face.off{opacity:.38;cursor:default}
+.face .why{font-size:12px;color:var(--muted)}
+.seatring{position:relative;width:min(100%,320px);aspect-ratio:1;margin:18px auto 8px}
+.seatring::before{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,#2a241f,#17140f);border:2px solid #3a3028}
+.seatring .mid{position:absolute;inset:30%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted);line-height:1.4}
+.spot{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;border:2px dashed var(--muted);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--ink);overflow:hidden;padding:0;line-height:1.1}
+.spot small{font-size:11px;font-weight:400;color:var(--muted)}
+.spot.taken{border-style:solid;border-color:var(--cc,var(--line))}
+.spot.taken img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.spot.taken span{position:relative;text-shadow:0 1px 4px #000}
+.spot:disabled{cursor:default}
+.spot.sel{border:3px solid var(--acc2);background:var(--card2)}
+.jbar{position:sticky;bottom:0;margin:16px -16px 0;padding:12px 16px calc(12px + var(--safe-b));background:linear-gradient(180deg,transparent,var(--bg) 30%)}
+.jbar .primary:disabled{opacity:.4}
+.jback{background:none;border:0;color:var(--ink2);font-size:15px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.jlinks{display:flex;gap:8px;margin-top:14px}
+.jlinks button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font-size:14px}
+.linkbtn{background:none;border:0;padding:0 2px;color:var(--acc2);font-size:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---------- table ---------- */
+#table.wrap{padding-bottom:calc(96px + var(--safe-b))}
+.ttop{display:flex;align-items:center;gap:8px}
+.ttop .thaunt{flex:1;min-width:0;font-size:14px;color:var(--acc2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.ttop .who{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;white-space:nowrap;cursor:pointer;min-height:44px;max-width:46%;overflow:hidden}
+.ttop .who img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.tinfo{margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.tcenter{text-align:center}
+.board{position:relative;width:100%;height:387px;margin:10px 0 0;user-select:none;-webkit-user-select:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* wooden table: a rim of dark walnut, the map inlaid in the middle */
+.board .wood{position:absolute;border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 26%,rgba(255,214,160,.22),transparent 45%),
+    radial-gradient(circle,transparent 60%,rgba(0,0,0,.35) 100%),
+    repeating-linear-gradient(101deg,rgba(0,0,0,.22) 0 1px,transparent 1px 6px),
+    repeating-linear-gradient(97deg,rgba(255,196,130,.07) 0 2px,transparent 2px 11px),
+    repeating-linear-gradient(104deg,rgba(40,20,8,.25) 0 3px,transparent 3px 23px),
+    linear-gradient(100deg,#5b3720,#6d4426 30%,#4f2f1a 55%,#68412a 80%,#523119);
+  box-shadow:0 10px 28px rgba(0,0,0,.7),0 2px 0 rgba(255,220,170,.12) inset,0 -3px 6px rgba(0,0,0,.5) inset}
+.board .felt{position:absolute;border-radius:50%;background:#241c16 url(img/table_bg.svg) center/cover no-repeat;
+  box-shadow:inset 0 0 36px rgba(0,0,0,.8),0 0 0 2px #2a1709,0 0 0 3px rgba(255,210,150,.18)}
+.board .felt::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(21,17,14,0) 0,rgba(21,17,14,.35) 80%)}
+.board .wedge{fill:transparent;stroke:rgba(234,223,205,.14);stroke-width:1}
+.board .wedge.mine{fill:rgba(217,163,91,.10);stroke:rgba(217,163,91,.35)}
+.seatb{position:absolute;width:84px;margin-left:-42px;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:0;border:0;background:none;color:inherit;font:inherit}
+.seatb .pt{position:relative;width:50px;height:50px;border-radius:50%;border:3px solid var(--cc,var(--line));background:#0b0c0e}
+.seatb .pt img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.seatb .no{position:absolute;left:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:12px;font-weight:800;line-height:20px;text-align:center}
+.seatb .off{position:absolute;right:-4px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:#666;border:2px solid var(--bg)}
+.seatb.me .pt{box-shadow:0 0 0 2px var(--acc2)}
+.seatb.dead .pt img{filter:grayscale(1) brightness(.5)}
+.seatb.empty{cursor:default}
+.seatb.empty .pt{border-style:dashed;border-color:var(--line)}
+.seatb .nm{margin-top:3px;font-size:13px;font-weight:600;color:var(--ink);max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;text-shadow:0 1px 3px #000}
+.seatb .tr{display:flex;gap:1px;margin-top:2px}
+.seatb .tr span{display:flex;flex-direction:column;align-items:center;width:20px;padding:1px 0;border-radius:5px;background:rgba(0,0,0,.6);font-size:15px;font-weight:800;line-height:1.05;color:var(--ink)}
+.seatb .tr span small{font-size:11px;font-weight:400;color:var(--ink2)}
+.seatb .tr span.low{color:#ff8b86}
+.seatb .tr span.skull{font-size:11px;line-height:1.4}
+.seatb .cs{display:flex;flex-wrap:nowrap;justify-content:center;gap:2px;margin-top:3px;max-width:92px;overflow:hidden;max-height:19px}
+.mini{display:inline-block;flex:0 0 auto;max-width:40px;padding:1px 4px;border-radius:4px;font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;color:var(--acc-ink);font-weight:600;background:#a89a86}
+.mini.item{background:#d8c27a}.mini.event{background:#c9c25a}.mini.omen{background:#b88a5a}
+.mini.more{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+/* the three piles: one big tap target each (≥ 64 px), no counts (D60) */
+.decks{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;z-index:1}
+.deck{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;background:none;border:0;padding:0;color:inherit;cursor:pointer;border-radius:10px}
+.deck .stack{display:block;width:60px;height:100px;border-radius:6px;overflow:hidden;box-shadow:0 2px 0 #000,2px 4px 0 rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.6)}
+.deck .stack img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.deck .lbl{font-size:14px;color:var(--ink);font-weight:700;line-height:1.2;text-shadow:0 1px 3px #000}
+.deck:active .stack{transform:translateY(2px)}
+.deck:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+/* under the table: 问裁判 / 看剧本 / 搜卡牌 */
+.tbar{position:fixed;z-index:20;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + var(--safe-b)) max(12px,env(safe-area-inset-left));background:rgba(21,17,14,.95);border-top:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tbar .row{display:flex;gap:8px}
+.tbar button{flex:1;min-width:0;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tbar button.go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+
+/* ---------- sheets ---------- */
+.tsheet{position:fixed;z-index:41;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.tsheet.on{transform:none}
+.tscrim{position:fixed;inset:0;z-index:40;background:rgba(5,3,7,.6)}
+.tsheet .sh{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.tsheet .sh img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--cc,var(--line))}
+.tsheet .sh h3{font-size:19px;color:var(--acc2);line-height:1.25}
+.tsheet .sh small{display:block;color:var(--muted);font-size:13px}
+.tsheet .sh .close{margin-left:auto;flex:0 0 auto}
+.tsheet .sb{overflow-y:auto;padding:8px 16px calc(20px + var(--safe-b));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tsheet h4{margin:16px 0 6px;font-size:14px;color:var(--muted);font-weight:600}
+.tsheet .primary{width:100%;margin-top:14px}
+.tsheet .primary:disabled{opacity:.4}
+.tsheet .panel{padding:14px;margin-top:8px}
+.track{display:flex;align-items:center;gap:6px;margin:6px 0}
+.track .tn{flex:0 0 34px;font-size:14px;color:var(--ink);font-weight:600}
+.track .cells{flex:1;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;min-width:0}
+.track .cells button{height:44px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:16px;font-weight:700;position:relative;min-width:0}
+.track .cells button.sk{font-size:13px}
+.track .cells button.cur{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.track .cells button.start::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#5aa36a}
+.track .cells button.staged{box-shadow:inset 0 0 0 2px var(--acc2);color:var(--acc2);background:rgba(217,163,91,.12)}
+.track .cells button:disabled{cursor:default}
+.tstage{position:sticky;bottom:0;margin:12px -16px 0;padding:10px 16px calc(10px + var(--safe-b));background:var(--bg2);border-top:1px solid var(--acc);font-size:14px;color:var(--ink);z-index:1}
+.tstage .acts{display:flex;gap:8px;margin-top:8px}
+.tstage .acts button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:15px}
+.tstage .acts button.go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.crow{display:flex;align-items:baseline;gap:8px;width:100%;min-height:48px;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:left;cursor:pointer}
+.crow b{font-size:16px;color:var(--ink)}
+.crow small{flex:1;min-width:0;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow i{font-style:normal;color:var(--muted)}
+.cdetail .ctext{white-space:pre-wrap;margin-top:10px}
+.cdetail .cflav{color:var(--muted);font-size:14px;margin-top:8px}
+.cdetail .cnote{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(217,96,92,.1);border:1px solid rgba(217,96,92,.35);color:#e7b3b1;font-size:14px;white-space:pre-wrap}
+.cdetail .cen{margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.04);color:var(--ink2);font-size:15px;white-space:pre-wrap}
+.enb{display:block;margin-top:10px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-size:14px}
+.amb{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(111,159,216,.12);border:1px solid rgba(111,159,216,.35);color:#cfe0f5;font-size:14px;white-space:pre-wrap}
+.amb b{display:block;color:#9cc2ef;font-size:13px}
+/* where a card is on the table + 加入 / 拿掉 (card page, card detail) */
+.cacts:empty{display:none}
+.cacts{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.cacts .cwhere{font-size:14px;color:var(--ink2)}
+.cacts .acts{display:flex;gap:8px;margin-top:8px}
+.cacts .acts button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer}
+.cacts .acts button.go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.tnote{color:var(--muted);font-size:13px;margin:6px 0}
+.dangerbtn{width:100%;height:46px;margin-top:14px;border-radius:12px;border:1px solid rgba(217,96,92,.6);background:transparent;color:#ff9b97;font-size:15px}
+/* D59 ②: helper / player rows in the 主持人（GM） menu */
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.hrow span{min-width:0;flex:1}
+.dangerbtn.sm{width:auto;height:40px;margin-top:0;padding:0 16px;flex:none}
+.sacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sacts:empty{display:none}
+.sacts button{flex:1 1 40%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:15px}
+/* helper side pick (table-haunt.js) */
+.hgo{display:block;width:100%;min-height:48px;margin:8px 0 0;border-radius:12px;border:1px dashed var(--acc);background:transparent;color:var(--acc2);font-size:15px;cursor:pointer}
+.hbar{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink2);font-size:14px;text-align:center}
+.hpick .row button{flex:1;height:52px;border-radius:12px;font-size:17px;font-weight:700}
+.hpick .row button:disabled{opacity:.35}
+
+/* ---------- card page: type chips ---------- */
+.cchips{display:flex;gap:6px;margin:10px 0 0;overflow-x:auto;scrollbar-width:none}
+.cchips::-webkit-scrollbar{display:none}
+.cchips button{flex:1 0 auto;min-width:64px;height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:15px;cursor:pointer}
+.cchips button.on{background:rgba(217,163,91,.16);color:var(--acc2);border-color:var(--acc)}
+.cletter.crecent{color:var(--ink2)}
+/* ---------- D63 dice: picker sheet + the 3D throw every phone sees (table-dice.js) ---------- */
+.dpick{position:fixed;inset:0;z-index:60;background:rgba(8,6,10,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s}
+.dpick.on{background:rgba(8,6,10,.6)}
+.dpanel{width:100%;max-width:680px;max-height:88vh;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + var(--safe-b));transform:translateY(30px);opacity:0;transition:.22s}
+.dpick.on .dpanel{transform:none;opacity:1}
+.dhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.dhead h3{margin:0;font-family:var(--serif);font-size:22px}
+.dhead small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:2px}
+.dhead .close{flex:0 0 40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:22px;cursor:pointer}
+.dpanel h4{margin:16px 0 8px;font-size:14px;color:var(--muted);font-weight:500;letter-spacing:.06em}
+.dtraits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dtraits button{height:60px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dtraits b{font-size:15px}.dtraits span{font-size:13px;color:var(--candle2)}
+.dcount{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dcount button{height:54px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-family:var(--serif);font-weight:600;cursor:pointer}
+.dcount button:active,.dtraits button:active{background:var(--candle);color:#1a120a}
+.dhist div{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.dhist b{font-family:var(--serif);font-size:20px;color:var(--candle2);grid-row:span 2;align-self:center}
+.dhist small{color:var(--muted);font-size:12px}
+/* the throw */
+.dthrow{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px calc(24px + var(--safe-b));
+  background:radial-gradient(ellipse at 50% 55%,rgba(232,165,90,.16),rgba(8,6,10,.9) 65%);opacity:0;transition:opacity .25s;cursor:pointer;-webkit-user-select:none;user-select:none}
+.dthrow.on{opacity:1}
+.dwho{font-family:var(--serif);font-size:20px;color:var(--ink);text-align:center;text-shadow:0 2px 8px #000}
+.dstage{display:flex;flex-wrap:wrap;justify-content:center;gap:22px 18px;max-width:360px}
+.dslot{position:relative;width:58px;height:70px;perspective:420px;perspective-origin:50% 30%}
+.dmove{position:absolute;left:0;top:0;width:58px;height:58px;transform-style:preserve-3d}
+.die{position:relative;width:58px;height:58px;transform-style:preserve-3d}
+.die .dface{position:absolute;inset:0;border-radius:11px;background:radial-gradient(circle at 30% 25%,#fffaf0,#e9dcc4 70%,#d2c1a2);box-shadow:inset 0 0 0 1px rgba(80,55,30,.35),inset 0 -4px 8px rgba(120,90,50,.25);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.die .f0a{transform:rotateY(0deg) translateZ(29px)}
+.die .f0b{transform:rotateY(180deg) translateZ(29px)}
+.die .f1a{transform:rotateY(90deg) translateZ(29px)}
+.die .f1b{transform:rotateY(-90deg) translateZ(29px)}
+.die .f2a{transform:rotateX(90deg) translateZ(29px)}
+.die .f2b{transform:rotateX(-90deg) translateZ(29px)}
+.die .dp{position:absolute;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a3a22,#24140a);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.die .dp.dc{left:22.5px;top:22.5px}
+.die .dp.dtl{left:11px;top:11px}.die .dp.dbr{right:11px;bottom:11px}
+.dshadow{position:absolute;left:6px;right:6px;bottom:-2px;height:10px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.75),transparent 70%);opacity:.6}
+.dres{text-align:center;opacity:0;transform:translateY(8px);transition:.3s}
+.dthrow.landed .dres{opacity:1;transform:none}
+.dtotal{font-family:var(--serif);font-size:64px;line-height:1;color:var(--candle2);text-shadow:0 0 24px rgba(232,165,90,.5)}
+.dsum{margin-top:6px;color:var(--ink2);font-size:16px;letter-spacing:.08em}
+.dtap{margin-top:14px;color:var(--muted);font-size:13px}
+@media (prefers-reduced-motion: reduce){.dthrow,.dpanel,.dres{transition:none}}
+/* D64 「回到我的座位」 on the role pick */
+.role.reclaim{margin-top:12px;border-style:dashed;background:transparent}
+.movednote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(232,165,90,.12);border:1px solid rgba(232,165,90,.4);color:var(--ink)}

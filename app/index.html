@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141017">
+<title>山屋惊魂 · 裁判</title>
+<style>
+:root{
+  --bg:#141017; --bg2:#1d1722; --card:#231b29; --card2:#2b2232; --line:#3a2f42;
+  --ink:#efe6d8; --ink2:#c9bdb0; --muted:#8e8296; --candle:#e8a55a; --candle2:#f3c47e;
+  --hero:#7fb0a0; --traitor:#d0605e; --danger:#d0605e;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;overflow-x:hidden}
+body{min-height:100vh;background:
+  radial-gradient(120% 60% at 50% -10%,rgba(232,165,90,.14),transparent 60%),
+  radial-gradient(80% 50% at 100% 100%,rgba(110,60,120,.18),transparent 60%),var(--bg);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:calc(16px + var(--safe-t)) max(16px,env(safe-area-inset-right)) calc(120px + var(--safe-b)) max(16px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:.04em;margin:0}
+.hidden{display:none!important}
+
+/* ---------- home ---------- */
+.brand{text-align:center;padding:28px 0 18px}
+.brand .flame{width:18px;height:28px;margin:0 auto 12px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  background:radial-gradient(circle at 50% 70%,#fff3d0,var(--candle2) 35%,var(--candle) 60%,transparent 72%);
+  filter:drop-shadow(0 0 14px rgba(243,196,126,.8));animation:flick 2.6s infinite ease-in-out}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-1deg)}40%{transform:scale(1.06,.96) rotate(2deg)}70%{transform:scale(.96,1.05) rotate(-2deg)}}
+.brand h1{font-size:30px;color:var(--candle2)}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.panel{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.label{font-size:14px;color:var(--muted);margin:0 0 8px;letter-spacing:.08em}
+.numrow{display:flex;align-items:center;gap:10px}
+.stepper{flex:0 0 56px;height:72px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:28px;cursor:pointer}
+.stepper:active{background:var(--line)}
+#num{flex:1;min-width:0;height:72px;text-align:center;font-family:var(--serif);font-size:40px;font-weight:700;
+  border-radius:14px;border:1px solid var(--line);background:#120e15;color:var(--candle2);outline:none}
+#num:focus{border-color:var(--candle)}
+.preview{min-height:52px;margin:12px 0 4px;text-align:center}
+.preview .zh{font-family:var(--serif);font-size:19px}
+.preview .en{font-size:14px;color:var(--muted)}
+.preview .warn{font-size:14px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#120e15;border:1px solid var(--line);border-radius:16px;margin:18px 0}
+.seg button{height:54px;border:0;border-radius:12px;background:transparent;font-size:18px;font-family:var(--serif);color:var(--ink2);cursor:pointer;transition:.2s}
+.seg button.on[data-side=hero]{background:rgba(127,176,160,.18);color:var(--hero);box-shadow:inset 0 0 0 1px rgba(127,176,160,.5)}
+.seg button.on[data-side=traitor]{background:rgba(208,96,94,.18);color:var(--traitor);box-shadow:inset 0 0 0 1px rgba(208,96,94,.5)}
+#edSeg button{height:44px;font-size:16px}
+#edSeg button.on{background:rgba(232,165,90,.16);color:var(--accent,#e8a55a);box-shadow:inset 0 0 0 1px rgba(232,165,90,.5)}
+.primary{width:100%;height:58px;border:0;border-radius:16px;cursor:pointer;font-size:19px;font-family:var(--serif);font-weight:700;letter-spacing:.2em;
+  color:#2a1a0c;background:linear-gradient(180deg,var(--candle2),var(--candle));box-shadow:0 6px 24px rgba(232,165,90,.3)}
+.primary:active{transform:translateY(1px)}
+.hint{color:var(--muted);font-size:14px;text-align:center;margin-top:18px}
+.ghostlink{display:block;margin:14px auto 0;background:none;border:0;color:var(--candle);font-size:15px;cursor:pointer;padding:10px}
+
+/* ---------- haunt view ---------- */
+.topbar{position:sticky;top:0;z-index:5;margin:calc(-16px - var(--safe-t)) -16px 0;padding:calc(10px + var(--safe-t)) 16px 10px;
+  display:flex;align-items:center;gap:10px;background:rgba(20,16,23,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.back{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}
+.badge{margin-left:auto;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.badge.hero{background:rgba(127,176,160,.16);color:var(--hero);border:1px solid rgba(127,176,160,.5)}
+.badge.traitor{background:rgba(208,96,94,.16);color:var(--traitor);border:1px solid rgba(208,96,94,.5)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);cursor:pointer;user-select:none;white-space:nowrap}
+.toggle input{display:none}
+.toggle .sw{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:.2s;flex:0 0 auto}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink2);transition:.2s}
+.toggle input:checked+.sw{background:var(--candle)}
+.toggle input:checked+.sw::after{left:19px;background:#2a1a0c}
+.hhead{padding:26px 0 8px}
+.hnum{font-family:var(--serif);color:var(--candle);font-size:15px;letter-spacing:.2em}
+.hhead h1{font-size:28px;line-height:1.3;margin-top:4px}
+.hhead .en{color:var(--muted);font-size:14px;margin-top:2px}
+.note{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:rgba(208,96,94,.1);border:1px solid rgba(208,96,94,.35);color:#e7b3b1;font-size:15px}
+.intro{margin:18px 0 6px;padding:14px 16px;border-left:3px solid var(--candle);background:rgba(232,165,90,.06);border-radius:0 12px 12px 0;color:var(--ink2);font-style:italic}
+.sec{margin-top:26px}
+.sec h2{font-size:21px;color:var(--candle2);display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sec h2 small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--muted);letter-spacing:.02em}
+.para{padding:10px 0;border-bottom:1px dashed rgba(58,47,66,.6);cursor:pointer;overflow-wrap:anywhere}
+.para:last-child{border-bottom:0}
+.para .zh{white-space:pre-wrap}
+.para .en{display:none;margin-top:6px;padding:8px 12px;font-size:15px;line-height:1.55;color:var(--muted);background:rgba(255,255,255,.03);border-radius:8px;font-family:Georgia,serif;white-space:pre-wrap}
+.para.open .en, body.showen .para .en{display:block}
+.para.monster .zh{font-family:var(--serif);font-size:18px;color:var(--candle2)}
+.missing{text-align:center;padding:48px 16px;color:var(--ink2)}
+.missing .big{font-family:var(--serif);font-size:56px;color:var(--candle);opacity:.6}
+.missing p{max-width:420px;margin:12px auto}
+
+/* ---------- FAB + sheet ---------- */
+.fab{position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + var(--safe-b));height:58px;padding:0 22px;border-radius:29px;border:0;cursor:pointer;
+  font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.1em;color:#2a1a0c;background:linear-gradient(180deg,var(--candle2),var(--candle));
+  box-shadow:0 8px 30px rgba(232,165,90,.45),0 0 0 6px rgba(232,165,90,.08)}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(5,3,7,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:31;left:0;right:0;bottom:0;max-width:680px;margin:0 auto;height:88vh;height:88dvh;display:flex;flex-direction:column;
+  background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 50px rgba(0,0,0,.5)}
+.sheet.on{transform:none}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+.shead{display:flex;align-items:center;gap:8px;padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.shead h3{font-size:19px;color:var(--candle2)}
+.chip.totable{margin-left:auto;border-color:var(--acc,#d9a35b);color:var(--acc2,#e9bd7c)}
+.chip.totable:not(.hidden)+.chip{margin-left:6px}
+.chip{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;cursor:pointer;white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.chip.hero .dot{background:var(--hero)} .chip.traitor .dot{background:var(--traitor)} .chip.gm .dot{background:var(--acc)}
+.close{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px;line-height:1}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.empty{color:var(--muted);text-align:center;font-size:15px;margin:auto 0;padding:20px}
+.empty b{color:var(--ink2);font-weight:500}
+.q{align-self:flex-end;max-width:85%;padding:10px 14px;border-radius:16px 16px 4px 16px;background:rgba(232,165,90,.16);border:1px solid rgba(232,165,90,.3);white-space:pre-wrap;overflow-wrap:anywhere}
+.a{align-self:flex-start;max-width:94%;padding:12px 14px;border-radius:16px 16px 16px 4px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.7}
+.a.err{border-color:rgba(208,96,94,.5);color:#e7b3b1}
+.a .cut{color:#e7b3b1;font-size:14px}
+.a .tag{display:inline-block;font-size:12px;line-height:1.4;padding:1px 8px;margin:0 2px;border-radius:999px;background:rgba(127,176,160,.14);color:var(--hero);border:1px solid rgba(127,176,160,.35);vertical-align:1px;white-space:nowrap}
+.a .tag.t-traitor{background:rgba(208,96,94,.14);color:#e39694;border-color:rgba(208,96,94,.4)}
+.a .tag.t-ww,.a .tag.t-faq{background:rgba(232,165,90,.14);color:var(--candle2);border-color:rgba(232,165,90,.4)}
+.a .tag.t-none{background:rgba(142,130,150,.16);color:var(--ink2);border-color:var(--line);white-space:normal}
+.a .tag.t-core{background:rgba(120,140,200,.14);color:#aebbe6;border-color:rgba(120,140,200,.4);white-space:normal}
+.a strong{color:var(--candle2)}
+.loading{align-self:flex-start;color:var(--muted);font-style:italic;display:flex;align-items:center;gap:10px;padding:8px 4px}
+.loading i{width:8px;height:8px;border-radius:50%;background:var(--candle);animation:pulse 1.2s infinite}
+.loading i:nth-child(2){animation-delay:.2s}.loading i:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.composer{display:flex;gap:8px;padding:10px 12px calc(10px + var(--safe-b));border-top:1px solid var(--line);background:var(--bg2)}
+.composer textarea{flex:1;min-width:0;resize:none;min-height:48px;max-height:140px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#120e15;color:var(--ink);font:inherit;font-size:16px;line-height:1.45;outline:none}
+.composer textarea:focus{border-color:var(--candle)}
+.send{flex:0 0 auto;min-width:64px;height:48px;align-self:flex-end;border:0;border-radius:14px;cursor:pointer;font-weight:700;color:#2a1a0c;background:linear-gradient(180deg,var(--candle2),var(--candle))}
+.send:disabled{opacity:.45}
+
+/* ---------- confirm modal ---------- */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,3,7,.75)}
+.modal .box{width:100%;max-width:360px;background:var(--card);border:1px solid rgba(208,96,94,.5);border-radius:20px;padding:24px 20px 18px;text-align:center;box-shadow:0 0 60px rgba(208,96,94,.2)}
+.modal h3{font-size:22px;color:var(--traitor)}
+.modal p{color:var(--ink2);margin:10px 0 20px}
+.modal .row{display:flex;gap:10px}
+.modal button{flex:1;height:52px;border-radius:14px;cursor:pointer;font-size:17px;font-family:var(--serif)}
+.modal .no{background:transparent;border:1px solid var(--line)}
+.modal .yes{border:0;background:var(--traitor);color:#fff;font-weight:700}
+.chipmenu .box{border-color:var(--line)}
+.chipmenu button{display:block;width:100%;margin-bottom:10px;background:var(--card2);border:1px solid var(--line)}
+.cardsbtn{display:block;width:100%;margin:10px 0 0;height:52px;border-radius:14px;border:1px solid var(--line);background:rgba(22,23,26,.88);color:var(--ink);font-size:17px;cursor:pointer}
+.cardq{width:100%;height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#0b0c0e;color:var(--ink);font-size:17px;outline:none}
+.cardq:focus{border-color:var(--ink2)}
+.cardcount{color:var(--muted);font-size:13px;margin:8px 2px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:10px 0;overflow:hidden}
+.card summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card summary::-webkit-details-marker{display:none}
+.card summary b{font-size:18px;color:#fff}
+.card summary small{color:var(--muted);font-size:13px}
+.card .cbody{padding:0 16px 14px;border-top:1px solid var(--line)}
+.card .ctext{white-space:pre-wrap;margin-top:10px}
+.card .cflav{color:var(--muted);font-size:14px;margin-top:8px}
+.card .cnote{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(217,96,92,.1);border:1px solid rgba(217,96,92,.35);color:#e7b3b1;font-size:14px;white-space:pre-wrap}
+.card .cen{display:none;margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.04);color:var(--ink2);font-size:15px;white-space:pre-wrap}
+body.cardsen .card .cen{display:block}
+/* card A–Z (pinyin) headers + Niagara-style scrubber */
+.cletter{font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin:18px 4px 4px;padding-bottom:4px;border-bottom:1px solid var(--line);scroll-margin-top:72px}
+.cletter:first-child{margin-top:4px}
+.azbar{position:fixed;z-index:15;right:max(0px,env(safe-area-inset-right));top:calc(76px + var(--safe-t));bottom:calc(92px + var(--safe-b));width:44px;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.azcol{display:flex;flex-direction:column;align-items:stretch;padding:6px 0;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.azcol span{flex:0 1 26px;min-height:14px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--muted);line-height:1;transition:transform .12s ease-out,color .12s;will-change:transform}
+.azcol span.on{color:#fff}
+.azcol.drag span{transition:transform .06s linear,color .06s}
+.azbubble{position:fixed;z-index:16;right:calc(64px + env(safe-area-inset-right,0px));width:68px;height:68px;margin-top:-34px;border-radius:50%;background:#f2f2f2;color:#111;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.55);pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .12s,transform .12s}
+.azbubble.on{opacity:1;transform:scale(1)}
+#cards.azon #cardList{padding-bottom:45vh}
+@media (max-width:790px){#cards.azon #cardList{padding-right:30px}}
+.chipmenu button.sel{border-color:var(--candle);color:var(--candle2)}
+
+/* ---------- plain theme (2026-11-07): neutral greys, one sans font, no glow ---------- */
+:root{
+  --bg:#0e0f11; --bg2:#16171a; --card:#1b1c20; --card2:#232429; --line:#30323a;
+  --ink:#ededed; --ink2:#c8c8c8; --muted:#8b8e96; --candle:#d8d8d8; --candle2:#f2f2f2;
+  --hero:#6fb39a; --traitor:#d9605c;
+  --serif:var(--sans);
+}
+body.onhome{--bgimg:url(bg.jpg)}
+body{background:var(--bg)}
+body.onhome{background:linear-gradient(180deg,transparent 0,transparent 36vh,var(--bg) max(60vh,calc(100vw/1.5))),var(--bgimg) center top/max(100vw,90vh) auto no-repeat,var(--bg)}
+body.onhome .brand{padding-top:42vh;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+h1,h2,h3{letter-spacing:0}
+.brand .flame{display:none}
+.brand h1{color:#fff;font-size:28px}
+.panel{background:rgba(22,23,26,.88);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#num{background:#0b0c0e;color:#fff}
+.primary,.fab,.send{background:#f2f2f2;color:#111;box-shadow:none;letter-spacing:.05em}
+.fab{box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#edSeg button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.ghostlink{color:var(--ink2);text-decoration:underline;text-underline-offset:4px}
+.intro{font-style:normal;border-left-color:var(--muted);background:rgba(255,255,255,.04)}
+.sec h2{color:#fff}
+.hnum{color:var(--muted);letter-spacing:.05em}
+.para .en{font-family:var(--sans)}
+.para.monster .zh{color:#fff;font-weight:600}
+.q{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.a strong{color:#fff}
+.a .tag.t-ww,.a .tag.t-faq{background:rgba(255,255,255,.08);color:var(--ink2);border-color:var(--line)}
+.toggle input:checked+.sw::after{background:#111}
+.missing .big{color:var(--muted)}
+
+/* ---------- game bar (同一局) ---------- */
+.gamebar{margin:0 0 12px}
+.gamebar .row{display:flex;gap:8px}
+.gamebar button{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(22,23,26,.88);color:var(--ink);font-size:16px;cursor:pointer}
+.gamebar .live{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(22,23,26,.9)}
+.gamebar .code{font-size:24px;font-weight:800;letter-spacing:.15em;color:#fff}
+.gamebar .meta{flex:1;font-size:13px;color:var(--ink2);line-height:1.4}
+.gamebar .leave{flex:0 0 auto;height:34px;padding:0 12px;font-size:13px}
+#modeSeg{margin:8px 12px 0;grid-template-columns:1fr 1fr}
+#modeSeg button{height:42px;font-size:16px}
+#modeSeg button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.toast{position:fixed;z-index:60;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);max-width:90vw;padding:10px 16px;border-radius:12px;background:#f2f2f2;color:#111;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+
+/* ---------- courtroom dialogue style (original) ---------- */
+.court .q,.court .a{position:relative;margin-top:20px;border-radius:6px;max-width:100%}
+.court .a{align-self:stretch;background:linear-gradient(180deg,#1d2b4f,#101a35);border:3px solid #ece6d6;box-shadow:0 0 0 2px #0b1226,0 6px 18px rgba(0,0,0,.45);color:#f4f1ea}
+.court .a::before{content:"裁判";position:absolute;top:-15px;left:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#101a35;font-weight:800;font-size:13px;letter-spacing:.1em}
+.court .q{align-self:flex-end;background:linear-gradient(180deg,#4a1f24,#2c1215);border:3px solid #ece6d6;box-shadow:0 0 0 2px #1a0a0c;color:#f4f1ea}
+.court .q::before{content:"你";position:absolute;top:-15px;right:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#2c1215;font-weight:800;font-size:13px}
+.court .q.tq::before{content:"提请全桌裁决"}
+.court .a .tag{background:rgba(255,255,255,.12);color:#f4f1ea;border-color:rgba(255,255,255,.3)}
+.court .a strong{color:#ffd76a}
+.court .loading{color:#ece6d6;font-style:normal;font-weight:700}
+.court .rl{border-left:4px solid #ffd76a}
+.court .st{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.st.adopted{background:#2f6b4f;color:#fff}.st.voting{background:#8a6d1d;color:#fff}.st.rejected{background:#6b2f2f;color:#fff}.st.pending{background:#3b4a6b;color:#fff}.st.failed{background:#555;color:#fff}
+.para.differs{border-left:3px solid #d9a520;padding-left:10px}.para.ruled{border-left:3px solid #6f9fd8;padding-left:10px}.rulenote{margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:rgba(111,159,216,.14);color:#cfe0f5;font-size:.88em;line-height:1.5}.rulenote b{display:block;color:#9cc2ef;font-size:.92em}.card .camb{margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(111,159,216,.12);border:1px solid rgba(111,159,216,.35);color:#cfe0f5;font-size:14px;white-space:pre-wrap}.card .camb b{display:block;color:#9cc2ef;font-size:13px;margin-bottom:2px}.diffnote{margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:rgba(217,165,32,.14);color:#f3dfa6;font-size:.88em;line-height:1.5}.diffnote b{display:block;color:#f0c24b;font-size:.92em}
+.pagesbtn{margin-top:10px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:15px}.pages img{display:block;width:100%;margin-top:10px;border-radius:8px}
+.srctag{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:6px;font-size:.8em;font-weight:700;background:#3b4a6b;color:#fff;vertical-align:1px}.vwhy{margin-top:6px}
+.favor{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;font-size:14px;font-weight:600;background:#2a2a2a;color:#ddd}.favor.h{background:#23405a;color:#dbe9f7}.favor.t{background:#5a2323;color:#f7dbdb}.favor.eq{background:#2f4f3a;color:#dff2e5}.favor.bad{background:#7a5a10;color:#fff}
+.retry{margin-top:10px;padding:8px 18px;border-radius:10px;border:1px solid #888;background:#f2f2f2;color:#111;font-size:16px;font-weight:600}
+.votes{display:flex;gap:8px;margin-top:10px}
+.votes button{flex:1;height:44px;border-radius:10px;border:2px solid #ece6d6;background:transparent;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.votes button.yes{background:#2f6b4f}.votes button.no{background:#6b2f2f}
+.vopts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.vopts button.opt{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:2px solid #ece6d6;background:rgba(255,255,255,.04);color:#fff;font-size:15px;line-height:1.5;cursor:pointer}
+.vopts button.opt b{display:block;font-size:13px;color:#ffd76a}.vopts button.opt small{display:block;color:#c9c3b3;font-size:12px;margin-top:2px}
+.vopt{margin-top:8px;font-size:14px;color:#ece6d6}.st.tied{color:#ffd76a}
+.basisnote{display:block;margin-top:8px;font-size:12px;color:#c9c3b3}
+.rel{margin:6px 0;padding:6px 8px;border-left:3px solid #e0b84a;background:rgba(224,184,74,.08);font-size:13px;color:#e8dfc6}
+.st.superseded{background:#555;color:#ddd}
+.rl.old{opacity:.55}.rl.old strong{text-decoration:line-through}
+
+/* full-screen 裁决！ stamp */
+.verdict{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(28px + var(--safe-t)) 16px calc(28px + var(--safe-b));
+  background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.07) 0 6deg,transparent 6deg 14deg),radial-gradient(circle at 50% 38%,#3a0d10,#090406 70%)}
+.verdict .stamp{flex:0 0 auto;font-size:clamp(56px,18vw,110px);line-height:1.1;font-weight:900;font-style:italic;color:#fff;transform:skewX(-12deg) rotate(-6deg);
+  -webkit-text-stroke:4px #b3121c;paint-order:stroke fill;text-shadow:6px 6px 0 #000,0 0 40px rgba(255,60,60,.6);animation:slam .5s cubic-bezier(.2,1.6,.4,1) both, shake .4s .5s}
+@keyframes slam{from{transform:skewX(-12deg) rotate(-6deg) scale(3);opacity:0}to{transform:skewX(-12deg) rotate(-6deg) scale(1);opacity:1}}
+@keyframes shake{0%,100%{translate:0}25%{translate:-8px 4px}50%{translate:7px -3px}75%{translate:-4px 2px}}
+.verdict .gavel{flex:0 0 auto;width:72px;height:72px;margin-bottom:-6px;animation:bang .5s .15s both}
+@keyframes bang{0%{transform:rotate(-50deg)}60%{transform:rotate(12deg)}100%{transform:rotate(0)}}
+.verdict .box{width:100%;max-width:560px;margin-top:22px;padding:18px 16px 14px;position:relative;border-radius:6px;background:linear-gradient(180deg,#1d2b4f,#101a35);border:3px solid #ece6d6;box-shadow:0 0 0 2px #0b1226;color:#f4f1ea;opacity:0;animation:fadein .3s .7s forwards}
+.verdict .box::before{content:"裁判";position:absolute;top:-15px;left:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#101a35;font-weight:800;font-size:13px}
+.verdict .vq{font-size:13px;color:#c9c3b3;margin-bottom:6px}
+.verdict .vv{font-size:24px;font-weight:900;color:#ffd76a}
+.verdict .vt{white-space:pre-wrap;margin-top:6px;line-height:1.7}
+.verdict .ok{margin-top:14px;width:100%;height:46px;border-radius:10px;border:2px solid #ece6d6;background:transparent;color:#fff;font-size:16px;cursor:pointer}
+@keyframes fadein{to{opacity:1}}
+
+/* ---------- plan_v2 theme (D52, 2026-11-08): warm near-black + amber, like docs/plans/digital_table/plan_v2.html ----------
+   Overrides the 2026-11-07 neutral-grey theme above. --hero/--traitor stay for the book reader's own-book picker
+   and post-haunt side panels only — never used on the table to hint at a side. */
+:root{
+  --bg:#15110e; --bg2:#1b1612; --card:#211a15; --card2:#2a221c; --line:#3a2f27;
+  --ink:#eadfcd; --ink2:#cbbca9; --muted:#a8998a; --acc:#d9a35b; --acc2:#e9bd7c; --acc-ink:#1f150b;
+  --candle:var(--acc); --candle2:var(--acc2);
+  --hero:#6d93b8; --traitor:#b8556d;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif; --serif:var(--sans);
+}
+body{background:var(--bg)}
+.primary,.fab,.send{background:var(--acc);color:var(--acc-ink)}
+.brand h1{color:var(--acc2)}
+.sec h2,.shead h3{color:var(--acc)}
+.sec h2{border-bottom-color:var(--line)}
+.panel,.gamebar button,.cardsbtn{background:rgba(33,26,21,.92)}
+.cardq,#num{background:#0f0c0a}
+#num{color:var(--acc2)}
+#edSeg button.on,#modeSeg button.on{background:rgba(217,163,91,.16);color:var(--acc2);box-shadow:inset 0 0 0 1px rgba(217,163,91,.55)}
+.toggle input:checked+.sw{background:var(--acc)}
+.toggle input:checked+.sw::after{background:var(--acc-ink)}
+.toast{background:var(--acc2);color:var(--acc-ink)}
+.card summary b{color:var(--ink)}
+.cletter{color:var(--acc)}
+.chipmenu .yes{background:var(--acc)!important;color:var(--acc-ink)!important}
+.chipmenu h3{color:var(--acc2)!important}
+.retry{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.aitag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:600;line-height:1.6;opacity:.8;vertical-align:1px}
+</style>
+<link rel="stylesheet" href="static/table.css">
+</head>
+<body>
+
+<!-- HOME -->
+<main id="home" class="wrap">
+  <div class="brand">
+    <div class="flame" aria-hidden="true"></div>
+    <h1>山屋惊魂 · 裁判</h1>
+    <p>Betrayal at House on the Hill · 第二版</p>
+  </div>
+  <div class="gamebar" id="gamebar"></div>
+  <button class="ghostlink" id="askNoHaunt">还没作祟？直接问裁判 →</button>
+  <button class="cardsbtn" id="openCards">查卡牌 · 事件 / 物品 / 预兆</button>
+</main>
+
+<!-- BOOK PICKER (D60 看剧本): table.js mounts it in the 看剧本 sheet with BGM.mountBooks(); parked here otherwise -->
+<div id="bookHold" class="hidden"><div id="bookPanel">
+  <div class="panel">
+    <div class="seg" id="edSeg" role="tablist" style="margin-bottom:14px">
+      <button data-dlc="0" class="on" role="tab">第二版 基础</button>
+      <button data-dlc="1" role="tab">含寡妇步道</button>
+    </div>
+    <p class="label" id="numLabel">作祟编号（1–50）</p>
+    <div class="numrow">
+      <button class="stepper" id="dec" aria-label="减一">−</button>
+      <input id="num" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="50" placeholder="—" aria-label="作祟编号">
+      <button class="stepper" id="inc" aria-label="加一">+</button>
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="seg" id="sideSeg" role="tablist">
+      <button data-side="hero" class="on" role="tab">英雄</button>
+      <button data-side="traitor" role="tab">叛徒</button>
+    </div>
+    <button class="primary" id="open">打开剧本</button>
+  </div>
+  <p class="hint" id="bookHint">作祟揭示后，按作祟表查到编号再打开。<br>英雄只看英雄书，叛徒只看叛徒书。</p>
+</div></div>
+
+<!-- JOIN (role → character → seat) and TABLE (D60); rendered by table.js -->
+<main id="join" class="wrap hidden"></main>
+<main id="table" class="wrap hidden"></main>
+
+<!-- CARDS -->
+<main id="cards" class="wrap hidden">
+  <div class="topbar">
+    <button class="back" id="cardsBack" aria-label="返回">‹ 返回</button>
+    <label class="toggle"><input type="checkbox" id="cardsEn"><span class="sw"></span>显示英文</label>
+  </div>
+  <input id="cardQ" class="cardq" type="search" placeholder="搜全部卡牌：中文 / 英文 / 拼音首字母，如 匕首 / dagger / bs" autocomplete="off" enterkeyhint="search">
+  <div class="cchips" id="cardSeg" role="tablist">
+    <button data-ct="all" class="on" role="tab">全部</button>
+    <button data-ct="event" role="tab">事件</button>
+    <button data-ct="item" role="tab">物品</button>
+    <button data-ct="omen" role="tab">预兆</button>
+  </div>
+  <p class="cardcount" id="cardCount"></p>
+  <div id="cardList"></div>
+  <nav class="azbar hidden" id="cardAZ" aria-label="按拼音首字母跳转"><div class="azcol" id="cardAZcol"></div></nav>
+  <div class="azbubble" id="cardAZbub" aria-hidden="true"></div>
+</main>
+
+<!-- HAUNT -->
+<main id="haunt" class="wrap hidden">
+  <div class="topbar">
+    <button class="back" id="back" aria-label="返回">‹ 返回</button>
+    <label class="toggle"><input type="checkbox" id="showen"><span class="sw"></span>显示英文对照</label>
+    <span class="badge" id="badge"></span>
+  </div>
+  <div id="hbody"></div>
+</main>
+
+<button class="fab" id="fab">问裁判</button>
+
+<div class="scrim" id="scrim"></div>
+<div class="verdict hidden" id="verdict" role="dialog" aria-live="assertive"></div>
+<div class="toast hidden" id="toast"></div>
+<section class="sheet" id="sheet" aria-label="问裁判">
+  <div class="grab"></div>
+  <div class="shead">
+    <h3>问裁判</h3>
+    <button class="chip" id="chip"><span class="dot"></span><span id="chiptext">不带剧本</span></button>
+    <button class="chip totable hidden" id="sToTable" type="button">回牌桌</button>
+    <button class="close" id="close" aria-label="关闭">×</button>
+  </div>
+  <div class="seg hidden" id="modeSeg" role="tablist">
+    <button data-mode="private" class="on" role="tab">私下问</button>
+    <button data-mode="table" role="tab">全桌裁决</button>
+  </div>
+  <div class="msgs court" id="msgs"></div>
+  <form class="composer" id="composer">
+    <textarea id="q" rows="1" placeholder="比如：怪物晕眩后还能挡路吗？" enterkeyhint="send"></textarea>
+    <button class="send" id="send" type="submit">发送</button>
+  </form>
+</section>
+
+<script src="demo/content.js"></script>
+<script src="demo/referee.js"></script>
+<script src="demo/mock-server.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const PFX = 'bgm.' + ((location.search.match(/[?&]as=([\w-]{1,20})/) || [])[1] ? location.search.match(/[?&]as=([\w-]{1,20})/)[1] + '.' : '');
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(PFX+k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(PFX+k, JSON.stringify(v)); } catch {} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let dlc = !!store.get('dlc');   // false = 第二版基础版 only (1–50)
+const maxN = () => dlc ? 101 : 50;
+const EXP_MSG = '这个编号不存在（基础版 1–50，寡妇步道 51–100，额外剧本 101）。';
+const NO_DLC_MSG = '这是寡妇步道扩展的剧本。你们现在选的是「第二版 基础」，基础版作祟编号只有 1–50。用扩展的话，回首页切到「含寡妇步道」。';
+function setDlc(v){
+  dlc = !!v; store.set('dlc', dlc);
+  document.querySelectorAll('#edSeg button').forEach(b => b.classList.toggle('on', (b.dataset.dlc === '1') === dlc));
+  $('#numLabel').textContent = `作祟编号（1–${maxN()}）`;
+  numEl.max = maxN();
+  if (clamp(numEl.value) && parseInt(numEl.value,10) > maxN()) numEl.value = maxN();
+  renderPreview();
+}
+
+let titles = {};           // num -> {title_zh,title_en,available}
+let side = 'hero';
+let current = null;        // {num, side} when viewing a haunt
+// `sure`: the side was picked on THIS page load (opened that book, picked it on the chip, or answered the
+// 「按哪一方问？」 box). A side remembered from storage is never sent unconfirmed after a reload (S3, D56 ③).
+let askCtx = {haunt:null, side:'none', sure:true};
+let history = [];          // [{q,a}]
+let busy = false;
+let live = null;           // D62: the private answer still streaming in {q, text}
+
+// ---------- home ----------
+const numEl = $('#num');
+function clamp(n){ n = parseInt(n,10); return isNaN(n) ? null : Math.min(maxN(), Math.max(1, n)); }
+// 6-player rating: label only (reasons could spoil the other book). 明显偏X = 不平衡, the table skips it.
+function favorHtml(t){
+  if (!t || !t.favor) return '';
+  const cls = t.unbalanced ? 'bad' : (t.favor.includes('英雄') ? 'h' : t.favor.includes('叛徒') ? 't' : 'eq');
+  const rec = t.record ? `<div class="en" style="margin-top:4px">你们的战绩：${t.record.other ? '有人胜出 ' + t.record.other + ' 局' : '英雄 ' + t.record.hero + ' 胜 · 叛徒 ' + t.record.traitor + ' 胜'}</div>` : '';
+  return `<div class="favor ${cls}">6人局：${esc(t.favor)}${t.split ? '（评审有分歧）' : ''}${t.by === '实战' ? '（按你们实战改判）' : t.by === '评审+实战' ? '（评审和你们实战一致）' : ''}${t.unbalanced ? ' · 不平衡，建议不玩' : ''}</div>${rec}`;
+}
+function renderPreview(){
+  const n = clamp(numEl.value), p = $('#preview');
+  if (!n){ p.innerHTML = ''; return; }
+  const t = titles[n];
+  const ww = n > 50 ? '<div class="en">寡妇步道扩展</div>' : '';
+  if (t && t.available) p.innerHTML = `<div class="zh">${esc(t.title_zh)}</div><div class="en">${esc(t.title_en)}</div>${ww}${favorHtml(t)}`;
+  else if (t) p.innerHTML = `<div class="en">${esc(t.title_en)}</div><div class="warn">中文译本整理中…</div>`;
+  else p.innerHTML = '';
+}
+function setSide(s){
+  side = s;
+  document.querySelectorAll('#sideSeg button').forEach(b => b.classList.toggle('on', b.dataset.side === s));
+}
+numEl.addEventListener('input', renderPreview);
+$('#dec').onclick = () => { numEl.value = Math.max(1, (clamp(numEl.value)||2) - 1); renderPreview(); };
+$('#inc').onclick = () => { numEl.value = Math.min(maxN(), (clamp(numEl.value)||0) + 1); renderPreview(); };
+document.querySelectorAll('#edSeg button').forEach(b => b.onclick = () => setDlc(b.dataset.dlc === '1'));
+setDlc(dlc);
+document.querySelectorAll('#sideSeg button').forEach(b => b.onclick = () => {
+  if (lockedSide && b.dataset.side !== lockedSide){ toast(SIDE_LOCK_MSG); return; }
+  if (b.dataset.side === 'traitor' && gmBooks()){ setSide('traitor'); return; }  // D59 ①: asked when the book opens, every time
+  if (b.dataset.side === 'traitor' && side !== 'traitor'){
+    confirmBox('确认你是叛徒？', '英雄请勿查看', () => { traitorOK = true; setSide('traitor'); });
+  } else setSide(b.dataset.side);
+});
+$('#open').onclick = () => {
+  const n = clamp(numEl.value);
+  if (!n){ numEl.focus(); numEl.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240}); return; }
+  numEl.value = n;
+  const go = () => { store.set('last', {num:n, side}); location.hash = `#/${n}/${side}`; };  // haunt picker, in the room (plan_v2 ④)
+  if (gameCode && gameState){
+    if (!gameState.haunt){ gameSettings({haunt:n, dlc}); go(); return; }
+    if (gameState.haunt !== n){
+      choiceBox(`本局剧本是 #${gameState.haunt}`, `要把全桌改成 #${n} 吗？（所有人的手机都会切换）`, `改成 #${n}`, '取消',
+        () => { gameSettings({haunt:n, dlc}); go(); });
+      return;
+    }
+  }
+  go();
+};
+$('#askNoHaunt').onclick = () => { askCtx = {haunt:null, side:'none', sure:true}; openSheet(); };
+
+function confirmBox(title, msg, onYes, onNo){
+  const m = document.createElement('div');
+  m.className = 'modal tconfirm';  // lockSide closes it once the server has answered this phone's side
+  m.innerHTML = `<div class="box"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="no">取消</button><button class="yes">我是叛徒</button></div></div>`;
+  m.querySelector('.no').onclick = () => { m.remove(); onNo && onNo(); };
+  m.querySelector('.yes').onclick = () => { m.remove(); onYes(); };
+  m.onclick = e => { if (e.target === m){ m.remove(); onNo && onNo(); } };
+  document.body.appendChild(m);
+}
+
+// One <main> visible at a time. join/table belong to table.js (P3).
+function showMain(id){
+  for (const m of ['home','cards','haunt','join','table']) $('#' + m).classList.toggle('hidden', m !== id);
+  document.body.classList.toggle('ontable', id === 'table');
+  document.body.classList.toggle('onjoin', id === 'join');
+  if (id !== 'join' && id !== 'table' && window.BGMTable){ window.BGMTable.hide(); window.BGMTable.renderBar(); }
+}
+
+// ---------- haunt view ----------
+async function showHaunt(n, s){
+  document.body.classList.remove('onhome');
+  current = {num:n, side:s};
+  askCtx = {haunt:n, side:s, sure:true};
+  showMain('haunt');
+  const badge = $('#badge');
+  badge.className = 'badge ' + s; badge.textContent = s === 'hero' ? '英雄方' : '叛徒方';
+  const body = $('#hbody');
+  body.innerHTML = '<div class="missing"><p>翻开剧本中…</p></div>';
+  window.scrollTo(0,0);
+  if (n > 50 && !dlc){
+    body.innerHTML = `<div class="hhead"><div class="hnum">作祟 #${n}</div></div><div class="missing"><div class="big">#${n}</div><p>${esc(NO_DLC_MSG)}</p></div>`;
+    return;
+  }
+  let data = null, missing = null;
+  try {
+    const r = await fetch(`/api/haunt/${n}/${s}`);
+    if (r.ok) data = await r.json(); else missing = await r.json().catch(() => ({}));
+  } catch { missing = {reason:'network'}; }
+  if (!current || current.num !== n || current.side !== s) return;  // navigated away
+  if (!data){
+    const t = titles[n] || {};
+    let msg = EXP_MSG;
+    if (missing && missing.reason === 'not_translated') msg = '这个剧本的中文对照还在整理中，请先对照你的中文本子，有争议可以直接问裁判（裁判已读过英文原文）。';
+    if (missing && missing.reason === 'network') msg = '连不上裁判的电脑，请确认手机和 Mac 在同一个 Wi-Fi。';
+    body.innerHTML = `<div class="hhead"><div class="hnum">作祟 #${n}</div>${t.title_en ? `<div class="en">${esc(t.title_en)}</div>` : ''}</div>
+      <div class="missing"><div class="big">#${n}</div><p>${esc(msg)}</p></div>`;
+    return;
+  }
+  const book = s === 'hero' ? data.sos : data.tt;
+  let h = `<div class="hhead"><div class="hnum">作祟 #${n} · ${s === 'hero' ? '英雄书' : '叛徒书'}</div>
+    <h1>${esc(data.title_zh || data.title_en)}</h1><div class="en">${esc(data.title_en)}</div>
+    ${data.page_count ? `<button class="pagesbtn" id="pagesBtn" type="button">看原版页面（英文）</button><div id="pages" class="pages hidden"></div>` : ''}
+    </div>`;
+  if (book && book.intro_zh) h += `<div class="intro">${esc(book.intro_zh)}</div>`;
+  for (const sec of (book && book.sections) || []){
+    const isMonster = /怪物属性/.test(sec.heading_zh || '');
+    h += `<section class="sec">${(sec.heading_zh || sec.heading_en) ? `<h2>${esc(sec.heading_zh || sec.heading_en)}${sec.heading_en ? `<small>${esc(sec.heading_en)}</small>` : ''}</h2>` : ''}`;
+    for (const p of sec.paras || []){
+      // differs_zh: this rule overrides a usual rule — highlighted where it stands, in the book's own order
+      // ruling_notes: referee rulings that narrow/override this sentence (D49) — 「⚖ 裁判」, distinct from ⚠
+      const rn = (p.ruling_notes || []).filter(x => x && x.text_zh);
+      h += `<div class="para${isMonster ? ' monster' : ''}${p.differs_zh ? ' differs' : ''}${rn.length && !p.differs_zh ? ' ruled' : ''}"><div class="zh">${esc(p.zh)}</div>${p.differs_zh ? `<div class="diffnote"><b>⚠ 和平常规则不一样</b>${esc(p.differs_zh)}</div>` : ''}${rn.map(x => `<div class="rulenote"><b>⚖ 裁判${x.ai ? ' <span class="aitag">AI 判断</span>' : ''}</b>${esc(x.text_zh)}</div>`).join('')}${p.en ? `<div class="en">${esc(p.en)}</div>` : ''}</div>`;
+    }
+    h += `</section>`;
+  }
+  body.innerHTML = h;
+  const pb = $('#pagesBtn');
+  if (pb) pb.onclick = () => {
+    const box = $('#pages'), open = box.classList.toggle('hidden') === false;
+    pb.textContent = open ? '收起原版页面' : '看原版页面（英文）';
+    if (open && !box.childElementCount)
+      for (let k = 1; k <= data.page_count; k++){
+        const img = new Image(); img.loading = 'lazy'; img.alt = `原版第 ${k} 页`;
+        img.src = `/api/haunt/${n}/${s}/page/${k}`; box.appendChild(img);
+      }
+  };
+}
+$('#hbody').addEventListener('click', e => {
+  const p = e.target.closest('.para');
+  if (p && !document.body.classList.contains('showen') && !window.getSelection().toString()) p.classList.toggle('open');
+});
+const showen = $('#showen');
+showen.checked = !!store.get('showen');
+document.body.classList.toggle('showen', showen.checked);
+showen.onchange = () => { document.body.classList.toggle('showen', showen.checked); store.set('showen', showen.checked); };
+// D56 ④: in the room, the reader's and the card page's back button is the one-tap 回牌桌
+$('#back').onclick = () => { location.hash = backHash(); };
+
+function showHome(){
+  document.body.classList.add('onhome');
+  current = null;
+  askCtx = {haunt:null, side:'none', sure:true};
+  const last = store.get('last');
+  if (last){ askCtx = {haunt:last.num, side:last.side, sure:false}; }  // S3: re-confirmed before the first send
+  showMain('home');
+  if (!gameCode) renderGamebar();  // someone may have started the one game since (D36)
+}
+// Anti-peek gate: the traitor book never opens without an explicit confirm on this page load,
+// whether reached by the toggle, a typed/shared URL, or the browser back button.
+let traitorOK = false;
+// CONTRACT v2 §6 (D58, D60): only a helper who picked a side is locked to it. table-haunt.js reads the phone's own
+// pick from every View (View.me.side, present only on that helper's phone) and calls BGM.lockSide; everybody else
+// gets null. From then on the shell opens only that book and asks the referee only for that side. Client only.
+let lockedSide = null;
+const SIDE_LOCK_MSG = '选了边的协助者只看自己这一方的书';
+function lockSide(s){
+  const was = lockedSide;
+  lockedSide = s === 'hero' || s === 'traitor' ? s : null;
+  if (was === 'traitor' && lockedSide !== 'traitor') traitorOK = false;  // a removed helper: ask again before the traitor book
+  document.querySelectorAll('#sideSeg button').forEach(b => { b.disabled = !!lockedSide && b.dataset.side !== lockedSide; });
+  if (lockedSide){
+    if (lockedSide === 'traitor') traitorOK = true;  // this helper picked the traitor's side; no anti-peek box
+    setSide(lockedSide);
+    if (askCtx.haunt) askCtx = {haunt: askCtx.haunt, side: lockedSide, sure: true};
+    const m = location.hash.match(/^#\/(\d+)\/(hero|traitor)$/);
+    // D59 (bordering flow): a 「确认你是叛徒？」 asked before the side arrived is moot now: the lock decides the book
+    const tc = document.querySelector('.modal.tconfirm');
+    if (tc){ tc.remove(); if (m && m[2] === lockedSide) route(); }
+    if (m && m[2] !== lockedSide){ toast(SIDE_LOCK_MSG); location.hash = `#/${m[1]}/${lockedSide}`; }
+  }
+  renderChip(); renderBookHint();
+}
+// D59 ① + CONTRACT v2 §6: the 主持人（GM） may read BOTH books at any time (client only, D58: no server-side lock; D60:
+// no haunt event any more, so the condition is the role alone). The hero book opens directly; the traitor book asks
+// EVERY time it opens (room picker, a typed / back-button URL, 问裁判 with the traitor side), in the GM's own words.
+// Players, spectators and helpers without a side keep their 「确认你是叛徒？」; side-picked helpers keep their lock.
+function gmBooks(){ const tv = window.BGMTable && window.BGMTable.view(); return !!(tv && tv.me && tv.me.role === 'gm'); }
+let gmPass = null;      // the one traitor-book URL the GM just said yes to; used up by that open
+let routeWait = false;  // a traitor-book URL reached before the table View loaded (a reload): decide once it has
+function gmTraitorBox(onYes, onNo){
+  choiceBox('确定要看叛徒书？', '别让英雄看到屏幕。', '看叛徒书', '取消', onYes, onNo || (() => { location.hash = '#/table'; }));
+}
+function renderBookHint(){
+  const el = $('#bookHint'); if (!el) return;
+  el.innerHTML = gmBooks() ? '你是主持人（GM）：两本书都能看。<br>每次打开叛徒书前都会再问一次，别让英雄看到屏幕。'
+    : lockedSide ? '你是选好边的协助者：只能看自己这一方的书。'
+    : '作祟揭示后，按作祟表查到编号再打开。<br>英雄只看英雄书，叛徒只看叛徒书。';
+}
+// In the one game, 返回 from a book or the card list goes to the table, or to the role pick if this phone hasn't
+// joined yet (D59 ③: the home page is only for 「开始新的一局」 when no game runs).
+function backHash(){ return inRoom() ? '#/table' : gameCode ? '#/join' : ''; }
+function route(){
+  const m = location.hash.match(/^#\/(\d+)\/(hero|traitor)$/);
+  if (m && lockedSide && m[2] !== lockedSide){ toast(SIDE_LOCK_MSG); location.hash = `#/${m[1]}/${lockedSide}`; return; }
+  if (m && m[2] === 'traitor' && !lockedSide && gameCode && !(window.BGMTable && window.BGMTable.view())){
+    // who this phone is isn't known yet: don't ask a 主持人（GM） 「确认你是叛徒？」, wait for the View (onTable)
+    routeWait = true; current = null; document.body.classList.remove('onhome'); showMain('haunt');
+    $('#badge').className = 'badge'; $('#badge').textContent = '';
+    $('#hbody').innerHTML = '<div class="missing"><p>连接牌桌中…</p></div>';
+    renderChip(); renderToTable(); return;
+  }
+  routeWait = false;
+  if (m && m[2] === 'traitor' && !lockedSide && gmBooks()){
+    if (gmPass !== location.hash){
+      current = null; document.body.classList.remove('onhome'); showMain('haunt');
+      $('#badge').className = 'badge'; $('#badge').textContent = '';
+      $('#hbody').innerHTML = '<div class="missing"><p>叛徒书：确认后才打开</p></div>';
+      renderChip(); renderToTable();
+      const want = location.hash;
+      gmTraitorBox(() => { if (location.hash !== want) return; gmPass = want; route(); });
+      return;
+    }
+    gmPass = null;  // used up: the next open asks again
+    showHaunt(parseInt(m[1],10), m[2]); renderChip(); renderToTable(); showNextOverlay(); return;
+  }
+  if (m && m[2] === 'traitor' && !traitorOK){
+    showHome();
+    confirmBox('确认你是叛徒？', '英雄请勿查看', () => { traitorOK = true; route(); }, () => { location.hash = ''; });
+    renderChip();
+    return;
+  }
+  if (location.hash === '#/cards'){ showCards(); renderChip(); renderToTable(); return; }
+  if (location.hash === '#/join' || location.hash === '#/table'){
+    const id = location.hash.slice(2);
+    document.body.classList.remove('onhome'); current = null; showMain(id); window.scrollTo(0,0);
+    window.BGMTable.show(id); renderChip(); renderToTable(); showNextOverlay(); return;
+  }
+  if (m) showHaunt(parseInt(m[1],10), m[2]); else showHome();
+  renderChip(); renderToTable(); showNextOverlay();
+}
+
+// ---------- cards (D60: one box searches every card) ----------
+// Chinese, English, aliases, pinyin and pinyin initials (TableCore.searchCards); type chips (a pile on the table opens
+// this page with its type picked, one tap on 全部 goes back); no query = A–Z by pinyin with the letter scrubber;
+// 「最近查过」 on top (this phone only, localStorage via store, which never throws). Each card carries a `.cacts` box:
+// where it is on the table and 加入 / 拿掉 (table.js fills and refreshes it).
+let allCards = null, cardType = 'all', cardsP = null;
+const TYPE_ZH = {all:'全部', event:'事件', item:'物品', omen:'预兆'};
+function loadCards(){
+  if (!cardsP) cardsP = fetch('/api/cards').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { cardsP = null; return []; });
+  return cardsP;
+}
+function recentIds(){ const r = store.get('recentCards'); return Array.isArray(r) ? r.filter(x => typeof x === 'string') : []; }
+function addRecent(id){ store.set('recentCards', window.TableCore.pushRecent(recentIds(), id)); }
+function openCards(t){ cardType = TYPE_ZH[t] ? t : 'all'; $('#cardQ').value = ''; if (location.hash === '#/cards') renderCards(); else location.hash = '#/cards'; }
+async function showCards(){
+  current = null;
+  document.body.classList.remove('onhome');
+  showMain('cards');
+  window.scrollTo(0,0);
+  if (!allCards){
+    $('#cardList').innerHTML = '<div class="missing"><p>载入卡牌中…</p></div>';
+    allCards = await loadCards();
+  }
+  renderCards();
+}
+function setCardType(t){ cardType = t; renderCards(); }
+function cardHtml(c, open){
+  const acts = window.BGMTable ? window.BGMTable.cardActsHtml(c.id) : '';
+  return `<details class="card" data-id="${esc(c.id)}"${open ? ' open' : ''}>
+    <summary><b>${esc(c.name_zh)}</b><small>${esc(c.name_en)} · ${TYPE_ZH[c.type] || ''}${c.weapon ? ' · 武器' : ''}</small></summary>
+    <div class="cbody">
+      <div class="ctext">${esc(c.text_zh)}</div>
+      ${c.flavor_zh ? `<div class="cflav">${esc(c.flavor_zh)}</div>` : ''}
+      ${c.note_zh ? `<div class="cnote">${esc(c.note_zh)}</div>` : ''}
+      ${c.ambiguous_zh ? `<div class="camb"><b>⚖ 裁判${c.ambiguous_ai ? ' <span class="aitag">AI 判断</span>' : ''}</b>${esc(c.ambiguous_zh)}</div>` : ''}
+      <div class="cen">${esc(c.text_en)}${c.flavor_en ? `\n\n${esc(c.flavor_en)}` : ''}</div>
+      <div class="cacts" data-card="${esc(c.id)}">${acts}</div>
+    </div></details>`;
+}
+function renderCards(){
+  if (!allCards) return;
+  document.querySelectorAll('#cardSeg button').forEach(b => b.classList.toggle('on', b.dataset.ct === cardType));
+  const T = window.TableCore, raw = $('#cardQ').value, q = T.norm(raw);
+  const list = T.searchCards(allCards, raw, cardType);
+  const typeName = TYPE_ZH[cardType];
+  const scope = cardType === 'all' ? '全部卡牌' : `${typeName}卡`;
+  $('#cardCount').innerHTML = (q ? `${scope}：找到 ${list.length} 张` : `${scope}：共 ${list.length} 张`)
+    + (cardType !== 'all' ? ' · <button class="linkbtn" type="button" data-ct-all>搜全部</button>' : '');
+  const byId = Object.fromEntries(allCards.map(c => [c.id, c]));
+  const recent = q ? [] : recentIds().map(id => byId[id]).filter(c => c && (cardType === 'all' || c.type === cardType));
+  const letterOf = c => (c.pinyin || '#')[0].toUpperCase().replace(/[^A-Z]/, '#');
+  const letters = [];
+  let h = recent.length ? `<h3 class="cletter crecent">最近查过</h3>${recent.map(c => cardHtml(c, false)).join('')}` : '';
+  h += list.map(c => {
+    let head = '';
+    if (!q){
+      const L = letterOf(c);
+      if (L !== letters[letters.length - 1]){ letters.push(L); head = `<h3 class="cletter" data-l="${L}">${L}</h3>`; }
+    }
+    return head + cardHtml(c, q && list.length <= 3);
+  }).join('');
+  $('#cardList').innerHTML = list.length || recent.length ? h
+    : `<div class="missing"><p>没有找到。换个关键词${cardType !== 'all' ? '，或者点「全部」搜所有卡' : ''}。</p></div>`;
+  renderAZ(q ? [] : letters);
+}
+// only a card the user taps open counts as 「查过」; the auto-open of a ≤3-hit search does not
+$('#cardList').addEventListener('click', e => {
+  const s = e.target.closest('summary'), d = s && s.parentElement;
+  if (d && d.matches('details.card') && !d.open && d.dataset.id) addRecent(d.dataset.id);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-cact]');
+  if (b && window.BGMTable){ e.preventDefault(); window.BGMTable.cardAct(b.dataset.cact, b.dataset.id); return; }
+  if (e.target.closest('[data-ct-all]')) setCardType('all');
+});
+// Niagara-style A–Z scrubber: press and slide along the right edge to jump to a pinyin letter.
+const azBar = $('#cardAZ'), azCol = $('#cardAZcol'), azBub = $('#cardAZbub');
+let azCenters = [], azCur = null, azDrag = false;
+function renderAZ(letters){
+  const on = letters.length > 1;
+  azBar.classList.toggle('hidden', !on);
+  $('#cards').classList.toggle('azon', on);
+  azCol.innerHTML = on ? letters.map(L => `<span data-l="${L}">${L}</span>`).join('') : '';
+  azCur = null;
+}
+function azJump(L){
+  const h = $(`#cardList .cletter[data-l="${L}"]`);
+  if (!h) return;
+  window.scrollTo({top: h.getBoundingClientRect().top + window.scrollY - 6, behavior: 'instant'});
+  // if the topbar is pinned over the header (sticky actually in effect), nudge down below it
+  const tb = $('#cards .topbar').getBoundingClientRect(), ht = h.getBoundingClientRect().top;
+  if (tb.top <= 0 && tb.bottom > ht) window.scrollBy({top: ht - tb.bottom - 6, behavior: 'instant'});
+}
+function azWave(y){
+  azCol.querySelectorAll('span').forEach((s, i) => {
+    const f = y == null ? 0 : Math.max(0, 1 - Math.abs(y - azCenters[i]) / 80);
+    const e = f * f * (3 - 2 * f);  // smoothstep: letters arc out toward the finger
+    s.style.transform = e ? `translateX(${-e * 26}px) scale(${1 + e * 0.7})` : '';
+    s.classList.toggle('on', s.dataset.l === azCur && y != null);
+  });
+}
+function azAt(y){
+  const spans = azCol.querySelectorAll('span');
+  if (!spans.length) return;
+  let best = 0;
+  azCenters.forEach((c, i) => { if (Math.abs(y - c) < Math.abs(y - azCenters[best])) best = i; });
+  const L = spans[best].dataset.l;
+  if (L !== azCur){
+    azCur = L; azJump(L);
+    azBub.textContent = L;
+    // light haptic; skip before first user activation (Chrome blocks + logs it otherwise)
+    try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(5); } catch {}
+  }
+  const r = azCol.getBoundingClientRect();
+  azBub.style.top = Math.min(Math.max(y, r.top + 34), r.bottom - 34) + 'px';
+  azBub.classList.add('on');
+  azWave(y);
+}
+azCol.addEventListener('pointerdown', e => {
+  if (!azCol.children.length) return;
+  e.preventDefault();
+  azDrag = true; azCol.classList.add('drag');
+  try { azCol.setPointerCapture(e.pointerId); } catch {}
+  azCenters = [...azCol.children].map(s => { const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+  azCur = null; azAt(e.clientY);
+});
+azCol.addEventListener('pointermove', e => { if (azDrag){ e.preventDefault(); azAt(e.clientY); } });
+const azEnd = () => {
+  if (!azDrag) return;
+  azDrag = false; azCol.classList.remove('drag');
+  azBub.classList.remove('on'); azWave(null);
+};
+azCol.addEventListener('pointerup', azEnd);
+azCol.addEventListener('pointercancel', azEnd);
+azCol.addEventListener('lostpointercapture', azEnd);
+$('#openCards').onclick = () => openCards('all');
+$('#cardsBack').onclick = () => { location.hash = backHash(); };
+document.addEventListener('click', e => { if (e.target.closest('[data-cards]')) openCards('all'); });
+document.querySelectorAll('#cardSeg button').forEach(b => b.onclick = () => setCardType(b.dataset.ct));
+$('#cardQ').addEventListener('input', renderCards);
+$('#cardQ').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+const cardsEn = $('#cardsEn');
+cardsEn.checked = !!store.get('cardsEn'); document.body.classList.toggle('cardsen', cardsEn.checked);
+cardsEn.onchange = () => { store.set('cardsEn', cardsEn.checked); document.body.classList.toggle('cardsen', cardsEn.checked); };
+window.addEventListener('hashchange', route);
+
+// ---------- ask sheet ----------
+const sheet = $('#sheet'), scrim = $('#scrim'), msgs = $('#msgs'), qEl = $('#q');
+function openSheet(){ renderChip(); renderMsgs(); sheet.classList.add('on'); scrim.classList.add('on'); setTimeout(() => qEl.focus({preventScroll:true}), 300); }
+function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'); qEl.blur(); showNextOverlay(); }  // a ruling that waited behind the sheet plays now
+$('#sToTable').onclick = () => { closeSheet(); if (location.hash !== '#/table') location.hash = '#/table'; };
+$('#fab').onclick = openSheet; $('#close').onclick = closeSheet; scrim.onclick = closeSheet;
+
+function ctxLabel(c){ return c.haunt ? (c.sure === false ? `#${c.haunt} · 发送前确认哪一方` : `当前：#${c.haunt} ${c.side === 'gm' ? GM_ASK_ZH : c.side === 'traitor' ? '叛徒方' : '英雄方'}`) : '不带剧本'; }
+// D61: the 主持人（GM） asks with side 'gm' (both books, no spoiler guard) by default whenever a haunt is set, until
+// they pick another side on the chip for this haunt (`picked`). The server checks the phone's cid is the GM; a phone
+// that is no longer the GM falls back to 「发送前确认哪一方」 so it never sends 'gm'.
+const GM_ASK_ZH = '主持人（两本都看）';
+function gmAskDefault(){
+  if (!askCtx.haunt) return;
+  if (gmBooks()){ if (!askCtx.picked) askCtx = {haunt: askCtx.haunt, side: 'gm', sure: true}; }
+  else if (askCtx.side === 'gm') askCtx = {haunt: askCtx.haunt, side: lockedSide || 'hero', sure: !!lockedSide};
+}
+function renderChip(){
+  gmAskDefault();
+  const chip = $('#chip');
+  chip.className = 'chip ' + (askCtx.haunt && askCtx.sure !== false ? askCtx.side : '');
+  $('#chiptext').textContent = ctxLabel(askCtx);
+}
+// S3: which book a private question goes with. Both sides are offered for the haunt in play; the traitor one only
+// behind the usual 「确认你是叛徒？」. Picking here counts as confirmed for this page load.
+function pickAskSide(then){
+  const base = current || store.get('last') || (gameState && gameState.haunt ? {num: gameState.haunt} : null);
+  const opts = [];
+  if (base && gmBooks()) opts.push({haunt:base.num, side:'gm', sure:true, picked:true});  // D61
+  if (base) for (const sd of ['hero', 'traitor']) if (!lockedSide || sd === lockedSide) opts.push({haunt:base.num, side:sd, sure:true, picked:true});
+  opts.push({haunt:null, side:'none', sure:true});
+  const m = document.createElement('div');
+  m.className = 'modal chipmenu';
+  m.innerHTML = `<div class="box"><h3 style="color:var(--candle2)">这次按哪一方问？</h3><p>裁判会据此查对应剧本，只回答这一方能知道的</p>${opts.map((o,i) =>
+    `<button data-i="${i}" class="${askCtx.sure !== false && o.haunt === askCtx.haunt && o.side === askCtx.side ? 'sel' : ''}">${esc(ctxLabel(o))}</button>`).join('')}</div>`;
+  m.onclick = e => {
+    const b = e.target.closest('button[data-i]');
+    if (b || e.target === m) m.remove();
+    if (!b) return;
+    const o = opts[+b.dataset.i];
+    const set = () => { askCtx = o; renderChip(); then && then(); };
+    if (o.side === 'traitor' && gmBooks()) gmTraitorBox(set, () => {});  // D59 ①: every time; 取消 keeps the old side
+    else if (o.side === 'traitor' && !traitorOK) confirmBox('确认你是叛徒？', '英雄请勿查看', () => { traitorOK = true; set(); });
+    else set();
+  };
+  document.body.appendChild(m);
+}
+$('#chip').onclick = () => pickAskSide();
+
+const TAG_CLASS = t => /叛徒书/.test(t) ? 't-traitor' : /英雄书/.test(t) ? '' : /寡妇/.test(t) ? 't-ww' : /FAQ/i.test(t) ? 't-faq' : /无明文/.test(t) ? 't-none' : /规则书|卡牌/.test(t) ? 't-core' : 't-none';
+function renderAnswer(text){
+  return esc(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/【([^【】\n]{1,40})】/g, (_, t) => `<span class="tag ${TAG_CLASS(t)}">${t}</span>`);
+}
+// `partial`: text that already arrived before an error (D62: the 45 s cap cut it short) — kept, note + retry under it.
+function renderMsgs(pending, error, retry, partial){
+  if (mode === 'table'){ renderTable(pending, error); return; }
+  if (!pending && !error && live) pending = live.q;  // re-drawn mid-stream (sheet reopened, mode switched back)
+  if (!history.length && !pending && !error){
+    msgs.innerHTML = askCtx.haunt && askCtx.side === 'gm' ? `<div class="empty">你是主持人（GM），两本书都看过：这次裁判直接用两本书回答，不防剧透。<br>裁判仍然不说谁是叛徒。<br><br>想按某一方问，点上面的标签换。</div>` : `<div class="empty">裁判读过双方剧本，但不会向你剧透对方的秘密。<br><br><b>举例：</b>“晕眩的怪物会挡住我吗？”<br>“我这回合还能再捡物品吗？”</div>`;
+    return;
+  }
+  let h = history.map(x => `<div class="q">${esc(x.q)}</div><div class="a">${renderAnswer(x.a)}</div>`).join('');
+  const rbtn = retry ? `<br><button class="retry" type="button">重试</button>` : '';
+  const text = !error && live && live.q === pending ? live.text : '';
+  if (pending) h += `<div class="q">${esc(pending)}</div>` + (error ? (partial ? `<div class="a">${renderAnswer(partial)}<br><span class="cut">${esc(error)}</span>${rbtn}</div>` : `<div class="a err">${esc(error)}${rbtn}</div>`)
+    : text ? `<div class="a live">${renderAnswer(text)}</div>` : `<div class="loading"><i></i><i></i><i></i>裁判翻书中…</div>`);
+  msgs.innerHTML = h;
+  const rb = msgs.querySelector('.retry');
+  if (rb) rb.onclick = () => { qEl.value = pending; $('#composer').requestSubmit(); };
+  msgs.scrollTop = msgs.scrollHeight;
+}
+qEl.addEventListener('input', () => { qEl.style.height = 'auto'; qEl.style.height = Math.min(qEl.scrollHeight, 140) + 'px'; });
+qEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(pointer:fine)').matches){ e.preventDefault(); $('#composer').requestSubmit(); } });
+$('#composer').onsubmit = async e => {
+  e.preventDefault();
+  const q = qEl.value.trim();
+  if (!q || busy) return;
+  if (mode === 'table'){ submitRuling(q); return; }
+  gmAskDefault();  // D61: the role may have changed since the chip was drawn
+  if (askCtx.haunt && askCtx.sure === false){ pickAskSide(() => $('#composer').requestSubmit()); return; }  // S3
+  busy = true; $('#send').disabled = true;
+  qEl.value = ''; qEl.style.height = '';
+  renderMsgs(q);
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 60000);  // server gives up at 15 s (no text) / 45 s (total)
+  live = {q, text: ''};
+  try {
+    const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, signal:ctl.signal,
+      body: JSON.stringify({haunt: askCtx.haunt, side: askCtx.haunt ? askCtx.side : 'none', dlc, question: q, history: history.slice(-6), game: gameCode || null, cid})});
+    if (r.status === 403){ const d = await r.json().catch(() => ({})); live = null; renderChip(); renderMsgs(q, d.detail || '服务器返回 403', true); return; }  // D61: not the GM any more
+    if (!r.ok) throw new Error('服务器返回 ' + r.status);
+    let fin = null;
+    if (!(r.headers.get('content-type') || '').includes('ndjson')){ const d = await r.json(); fin = d.error ? {ok: false, error: d.answer} : {ok: true, answer: d.answer}; }
+    else {  // D62: NDJSON — {"t": piece}… then {"done": true, ok, answer | error, partial}
+      const reader = r.body.getReader(), dec = new TextDecoder();
+      let buf = '';
+      for (;;){
+        const {value, done} = await reader.read();
+        buf += dec.decode(value || new Uint8Array(), {stream: !done});
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0){
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (!line) continue;
+          const ev = JSON.parse(line);
+          if (ev.done) fin = ev; else if (ev.t){ live.text += ev.t; paintLive(); }
+        }
+        if (done || fin) break;  // the server may still be collecting log numbers: don't wait, don't cancel (that reads as a hang-up)
+      }
+    }
+    const shown = live.text; live = null;
+    if (!fin) throw new Error('回答传到一半断了');
+    if (!fin.ok){ renderMsgs(q, fin.error, true, fin.partial ? shown : ''); return; }
+    history.push({q, a: fin.answer || '（裁判没有给出回答）'});  // the full final answer, not the pieces
+    history = history.slice(-6);
+    renderMsgs();
+    if (!shown) typeLast();  // nothing streamed (old-style reply): keep the typewriter
+  } catch (err){
+    const shown = live ? live.text : ''; live = null;
+    renderMsgs(q, err.name === 'AbortError' ? '超时：裁判没回应。点「重试」再问一次。' : '连不上裁判：' + (err.message || err) + '。请确认在同一个 Wi-Fi。', true, shown);
+  } finally { clearTimeout(timer); busy = false; $('#send').disabled = false; }
+};
+// D62: draw the growing answer at most once per frame; only the last bubble is rewritten.
+function paintLive(){
+  if (paintLive.raf) return;
+  paintLive.raf = requestAnimationFrame(() => {
+    paintLive.raf = 0;
+    if (!live || mode !== 'private') return;
+    const el = msgs.querySelector('.a.live');
+    if (!el){ renderMsgs(); return; }  // first piece: the 「翻书中」 dots become the answer bubble
+    const stick = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 60;
+    el.innerHTML = renderAnswer(live.text);
+    if (stick) msgs.scrollTop = msgs.scrollHeight;
+  });
+}
+
+
+// ---------- 同一局 (shared game) + 全桌裁决 ----------
+// S2 / D56 ②: one phone = one identity. `?as=<name>` (each tab its own phone) only on a dev server — the page
+// gets <meta name="gm-dev"> from pages.py there, never in production.
+const DEV = true; // demo: every pane is its own phone via ?as=
+const asTab = DEV ? (location.search.match(/[?&]as=([\w-]{1,20})/) || [])[1] : null;
+let cid = asTab ? 'as-' + asTab : store.get('cid'); if (!cid){ cid = Math.random().toString(36).slice(2, 12); store.set('cid', cid); }
+let gameCode = store.get('game') || null, gameState = null, mode = 'private', pollTimer = null;
+let seen = new Set(), firstPoll = true, overlayQ = [], overlayId = null;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 3500); }
+function choiceBox(title, msg, yes, no, onYes, onNo){
+  const m = document.createElement('div'); m.className = 'modal chipmenu';
+  m.innerHTML = `<div class="box"><h3 style="color:#fff">${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="no">${esc(no)}</button><button class="yes" style="background:#f2f2f2;color:#111">${esc(yes)}</button></div></div>`;
+  m.querySelector('.no').onclick = () => { m.remove(); onNo && onNo(); };
+  m.querySelector('.yes').onclick = () => { m.remove(); onYes(); };
+  m.onclick = e => { if (e.target === m){ m.remove(); onNo && onNo(); } };
+  document.body.appendChild(m);
+}
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok){ const d = await r.json().catch(() => ({})); const e = new Error(d.detail || ('服务器返回 ' + r.status)); e.status = r.status; throw e; }
+  return r.json();
+}
+renderGamebar.n = 0;
+// D59 ③ moves a fresh phone to #/join only while the bare home page is what it shows. A traitor-book URL opened on a
+// fresh phone also shows the home page, under the 「确认你是叛徒？」 box (route): that phone wants the book, so it stays.
+function homeIsTheScreen(){
+  return !$('#home').classList.contains('hidden') && !document.querySelector('.modal.tconfirm')
+    && !/^#\/\d+\/(hero|traitor)$/.test(location.hash);
+}
+function renderGamebar(){
+  const el = $('#gamebar');
+  if (!gameCode){
+    // D36 + D59 ③: there is only ever one game. Running → straight to the role pick (#/join; a phone that already
+    // joined bounces on to #/table there), never a 「join?」 button (Austin: 「永远是一局，最开始是选择座位和人物啊」);
+    // none → offer to start one. Only while the home page is what the phone shows: a reader / card page stays put.
+    const ask = ++renderGamebar.n;
+    api('/api/game/current').then(() => {
+      if (gameCode || ask !== renderGamebar.n || !homeIsTheScreen()) return;
+      el.innerHTML = '<div style="font-size:13px;color:var(--ink2);text-align:center">进入当前这局…</div>';
+      api(`/api/game/current?cid=${cid}`).then(st => { if (!gameCode && homeIsTheScreen()) joinGame(st.code, st, true); })
+        .catch(() => setTimeout(renderGamebar, 1500));  // it ended just now (or the network blinked): look again
+    }).catch(() => {
+      if (gameCode || ask !== renderGamebar.n) return;
+      el.innerHTML = `<div class="row"><button id="gNew">开始新的一局</button></div>`;
+      $('#gNew').onclick = async () => { try { const st = await api('/api/game', {dlc}); joinGame(st.code, st, true); toast(st.existing ? '已经有人开了一局，已加入' : '已开局，让大家打开这个网址加入'); } catch(e){ toast('开局失败：' + e.message); } };
+    });
+    return;
+  }
+  // In the one game. No room code (D36); leaving never gives up a seat (D37), so no 离开 here.
+  const st = gameState || {}, tv = window.BGMTable && window.BGMTable.view(), me = tv && tv.me;
+  const t = st.haunt ? `剧本 #${st.haunt}${titles[st.haunt] ? ' ' + titles[st.haunt].title_zh : ''}` : '剧本未定';
+  const mine = me && me.role === 'gm' ? '回到牌桌 · 主持人（GM）' : me && me.role === 'helper' ? '回到牌桌 · 协助者' : me && me.role === 'spectator' ? '回到牌桌 · 旁观' : me && me.role ? `回到牌桌 · ${me.seat} 号` : '选身份入座';  // F4: helpers and spectators have no seat
+  el.innerHTML = `<div class="row"><button id="gTable" style="background:var(--acc);color:var(--acc-ink);font-weight:700;border-color:var(--acc)">${esc(mine)}</button></div>
+    <div style="font-size:12px;color:var(--ink2);margin-top:6px;text-align:center">当前这局 · ${esc(t)} · ${st.players || 1} 部手机在线${st.haunt ? ` · <a href="#" id="gResult" style="color:inherit">${st.result ? '已记录：' + WIN[st.result.winner] + ' · 改' : '这局结束了？记录结果'}</a>` : ''}</div>`;
+  $('#gTable').onclick = () => { location.hash = me && me.role ? '#/table' : '#/join'; };
+  if ($('#gResult')) $('#gResult').onclick = e => { e.preventDefault(); resultBox(); };
+}
+// After a game: who won, how many players, one note. Feeds the 6-player ratings (counts shown in the
+// haunt picker; the note can mention secret rules, so it is only stored for Claude, never shown).
+const WIN = {hero:'英雄胜', traitor:'叛徒胜', other:'有人胜出'};
+function resultBox(){
+  const st = gameState || {}, noTraitor = (titles[st.haunt] || {}).favor === '无叛徒';
+  let winner = st.result ? st.result.winner : '', players = st.result ? st.result.players : 6;
+  const m = document.createElement('div'); m.className = 'modal chipmenu';
+  m.innerHTML = `<div class="box"><h3 style="color:#fff">这局谁赢了？</h3><p>剧本 #${st.haunt}。用来校准作祟评级，以后评寡妇步道也会参考。备注只给 Claude 看，不会显示给别人。</p>
+    <div class="row rw" style="gap:8px">${noTraitor ? '<button data-w="other">有人胜出</button>' : '<button data-w="hero">英雄胜</button><button data-w="traitor">叛徒胜</button>'}</div>
+    <div class="row rp" style="gap:6px;margin-top:6px">${[3,4,5,6].map(n => `<button data-p="${n}" style="height:44px">${n}人</button>`).join('')}</div>
+    <textarea id="rNote" maxlength="500" placeholder="一句话：为什么赢/输（例：五个英雄守住门口，叛徒长不起来）" style="width:100%;min-height:70px;margin:6px 0 12px;padding:10px;border-radius:12px;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:15px"></textarea>
+    <div class="row"><button class="no">取消</button><button class="yes" style="background:#f2f2f2;color:#111">保存</button></div></div>`;
+  const paint = () => {
+    m.querySelectorAll('[data-w]').forEach(b => b.style.outline = b.dataset.w === winner ? '2px solid #fff' : '');
+    m.querySelectorAll('[data-p]').forEach(b => b.style.outline = +b.dataset.p === players ? '2px solid #fff' : '');
+  };
+  m.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { winner = b.dataset.w; paint(); });
+  m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { players = +b.dataset.p; paint(); });
+  m.querySelector('.no').onclick = () => m.remove();
+  m.querySelector('.yes').onclick = async () => {
+    if (!winner){ toast('先选谁赢了'); return; }
+    try {
+      applyGame(await api(`/api/game/${gameCode}/result`, {winner, players, note: m.querySelector('#rNote').value, cid}));
+      m.remove(); toast('已记录，谢谢！');
+      fetch('/api/haunts').then(r => r.json()).then(list => { list.forEach(t => titles[t.num] = t); renderPreview(); }).catch(() => {});
+    } catch(err){ toast('没存上：' + err.message); }
+  };
+  paint(); document.body.appendChild(m);
+}
+function joinGame(code, st, fresh){
+  gameCode = code; store.set('game', code);
+  seen = new Set(store.get('seen.' + code) || []); firstPoll = true;
+  if (st) applyGame(st);
+  startPolling(); renderGamebar(); renderModeSeg();
+  window.BGMTable.start();
+  if (fresh) location.hash = '#/join';
+}
+// Forget the game on this phone only (it ended or expired). The server keeps your seat (D37).
+function leaveGame(){
+  window.BGMTable.stop();
+  gameCode = null; gameState = null; store.set('game', null); mode = 'private';
+  clearInterval(pollTimer); renderGamebar(); renderModeSeg(); renderMsgs();
+  if (routeWait){ routeWait = false; route(); }  // D59 ①: no View is coming; decide the waiting traitor-book URL now
+}
+function startPolling(){ clearInterval(pollTimer); pollGame(); pollTimer = setInterval(pollGame, 3000); }
+async function pollGame(){
+  if (!gameCode) return;
+  try { applyGame(await api(`/api/game/${gameCode}?cid=${cid}`)); }
+  catch(e){ if (e.status === 404 && gameCode){
+    // this phone remembered a game that is gone; D36 = one game, so pick up the new one if there is one
+    leaveGame();
+    window.BGM.findGame().then(found => {
+      if (found){ if (/^#\/(join|table)$/.test(location.hash)) window.BGMTable.show(location.hash.slice(2)); return; }
+      toast('这局结束了'); if (/^#\/(join|table)$/.test(location.hash)) location.hash = '';
+    });
+  } }
+}
+async function gameSettings(body){ if (gameCode) try { applyGame(await api(`/api/game/${gameCode}/settings`, body)); } catch(e){ toast(e.message); } }
+function applyGame(st){
+  const prev = gameState; gameState = st;
+  // sync haunt + edition to this phone
+  if (st.dlc !== dlc) setDlc(st.dlc);
+  if (st.haunt && (!prev || prev.haunt !== st.haunt)){
+    numEl.value = st.haunt; renderPreview();
+    askCtx = {haunt: st.haunt, side: current ? current.side : side, sure: !!current};  // S3: only a book open now counts
+  }
+  // new rulings → courtroom overlay on every phone; status changes → toast
+  for (const r of st.rulings){
+    if (!seen.has(r.id)){
+      seen.add(r.id);
+      if (!firstPoll) overlayQ.push(r.id);
+    }
+    const old = prev && prev.rulings.find(x => x.id === r.id);
+    if (old && old.status === 'pending' && r.status !== 'pending'){
+      if (overlayId === r.id) renderOverlay(r); else if (!overlayQ.includes(r.id)) overlayQ.push(r.id);
+    }
+    if (old && old.status === 'voting' && r.status !== 'voting' && !reading()) toast(r.status === 'adopted' ? `全桌通过${r.chosen ? '选项 ' + r.chosen : ''}：${r.question.slice(0,18)}…` : r.status === 'tied' ? `平票：${r.question.slice(0,18)}…（桌上自己定）` : `全桌否决：${r.question.slice(0,18)}…`);
+  }
+  store.set('seen.' + gameCode, [...seen].slice(-100));
+  // D63: new dice rolls → the same 3D throw on every phone (table-dice.js); the first poll only marks them seen
+  if (window.BGMDice){ window.BGMDice.lastRolls = st.rolls || []; window.BGMDice.onRolls(st.rolls, firstPoll); }
+  firstPoll = false;
+  renderGamebar();
+  if (window.BGMTable && window.BGMTable.onGame) window.BGMTable.onGame();
+  if (mode === 'table' && sheet.classList.contains('on') && !busy) renderTable();
+  refreshOverlay();
+  showNextOverlay();
+  renderToTable();
+}
+function refreshOverlay(){
+  const r = overlayId && rulingById(overlayId); if (!r) return;
+  const st = document.querySelector('#verdict .st'); if (st){ st.className = 'st ' + r.status; st.textContent = STATUS[r.status]; }
+  const vb = document.querySelector('#verdict .vbox'); if (vb && !vb.querySelector('button:disabled')) vb.innerHTML = votesHtml(r);
+}
+function rulingById(id){ return gameState && gameState.rulings.find(r => r.id === id); }
+const GAVEL = `<svg class="gavel" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-35 50 50)"><rect x="22" y="22" width="56" height="22" rx="5" fill="#c9a26b" stroke="#3a2412" stroke-width="4"/><rect x="18" y="20" width="10" height="26" rx="3" fill="#8a6435" stroke="#3a2412" stroke-width="4"/><rect x="72" y="20" width="10" height="26" rx="3" fill="#8a6435" stroke="#3a2412" stroke-width="4"/><rect x="46" y="44" width="8" height="46" rx="3" fill="#a77b45" stroke="#3a2412" stroke-width="4"/></g></svg>`;
+// D55 ⑥ low-ruling vote (PIPELINE.md ③, W1b): a ruling with two `options` is voted 「选项 1 / 选项 2」 (vote "1"/"2",
+// counts v1 / v2); one or none keeps 同意 / 不同意. Option 1 is the AI's conclusion. Votes are idempotent (§3.6 c).
+function votesHtml(r){
+  const opts = r.options || [];
+  if (r.status !== 'voting') return opts.length === 2 && r.chosen ? `<div class="vopt"><b>全桌选了选项 ${r.chosen}</b>：${esc(opts[r.chosen - 1])}</div>` : '';
+  if (opts.length === 2) return `<div class="vopts">${opts.map((o, i) => `<button class="opt" data-vote="${i + 1}" data-id="${r.id}"><b>选项 ${i + 1}${i === 0 ? '（AI 的结论）' : ''}</b>${esc(o)}<small>${(i === 0 ? r.v1 : r.v2) || 0} 票</small></button>`).join('')}</div>`;
+  return `${opts.length === 1 ? `<div class="vopt">投票：${esc(opts[0])}</div>` : ''}<div class="votes"><button class="yes" data-vote="yes" data-id="${r.id}">同意（${r.yes}）</button><button class="no" data-vote="no" data-id="${r.id}">不同意（${r.no}）</button></div>`;
+}
+const STATUS = {adopted:'已生效', voting:'全桌表决中', rejected:'被否决', pending:'裁判核对中', failed:'裁决失败', superseded:'已被改判', tied:'平票：桌上自己定（可以再提请一次）'};
+// how a ruling relates to the ruling book (earlier rulings, by number)
+function relHtml(r){
+  const ns = (r.related || []).map(n => `第 ${n} 条`).join('、');
+  if (r.superseded_by) return `<div class="rel">已被第 ${r.superseded_by} 条改判，不再作数</div>`;
+  if (r.dup_of) return `<div class="rel">与第 ${r.dup_of} 条相同（不另记一条）</div>`;
+  if (r.overrides && r.overrides.length) return `<div class="rel">要改判 ${ns}${r.prior ? '（原裁决：' + esc(r.prior) + '）' : ''}<br>全桌表决通过才生效；通过后原裁决作废</div>`;
+  if (r.relation === 'extends' && ns) return `<div class="rel">接着 ${ns}${r.prior ? '：' + esc(r.prior) : ''}</div>`;
+  return '';
+}
+function numLabel(r){ return r.n ? `第 ${r.n} 条 · ` : ''; }
+// what the ruling rests on (server: RULING_SOURCES)
+const SOURCE = {'通则':'通则（规则书）', '卡牌':'卡牌原文', '剧本规则':'本局剧本规则', '剧本覆盖通则':'剧本覆盖通则（规则书第 17 页：冲突时听剧本）', '无明文推断':'无明文 · 裁判推断，全桌投票'};
+function srcHtml(r){ return r.source ? `<span class="basisnote">依据：<b>${esc(SOURCE[r.source] || r.source)}</b></span>` : ''; }
+// The basis label sits right in front of the one-line reason: 【通则】电梯是板块自己移动……
+function tagHtml(r){ return r.source ? `<span class="srctag">${esc(r.source)}</span>` : ''; }
+// D56 ④ + D60: the 全桌裁决 overlay is the ONLY thing that pops up on every phone. It may wait: while the phone is
+// reading (a book, the card page, the ask sheet) it stays queued; it plays on the table / home / join screens and when
+// the sheet closes. 回牌桌 carries no count (D60). Only the 「被移出」 box (this phone's own) also pops over reading.
+function reading(){ return !!current || !$('#cards').classList.contains('hidden') || sheet.classList.contains('on'); }
+function inRoom(){ const tv = window.BGMTable && window.BGMTable.view(); return !!(gameCode && tv && tv.me && tv.me.role); }
+function renderToTable(){
+  const on = inRoom();
+  $('#back').textContent = on ? '‹ 回牌桌' : '‹ 返回';
+  $('#cardsBack').textContent = on ? '‹ 回牌桌' : '‹ 返回';
+  $('#sToTable').classList.toggle('hidden', !on);
+}
+function showNextOverlay(){
+  const el = $('#verdict');
+  if (!el.classList.contains('hidden') || !overlayQ.length || reading()) return;
+  const r = rulingById(overlayQ.shift()); if (!r){ showNextOverlay(); return; }
+  overlayId = r.id;
+  renderOverlay(r);
+}
+function renderOverlay(r){
+  const el = $('#verdict');
+  if (r.status === 'pending'){
+    el.innerHTML = `${GAVEL}<div class="stamp">肃静！</div>
+      <div class="box"><div class="vq">有人提请全桌裁决：</div><div class="vt" style="font-size:18px">${esc(r.question)}</div>
+      <div class="loading" style="margin-top:12px;color:#ece6d6;font-weight:700"><i></i><i></i><i></i>裁判正在核对双方剧本…</div>
+      <button class="ok">先收起（结果出来会再弹出）</button></div>`;
+    el.classList.remove('hidden');
+    el.querySelector('.ok').onclick = () => { el.classList.add('hidden'); overlayId = null; showNextOverlay(); };
+    return;
+  }
+  el.innerHTML = `${GAVEL}<div class="stamp">裁决！</div>
+    <div class="box"><div class="vq">${numLabel(r)}提请：${esc(r.question)}</div>${relHtml(r)}<div class="vv">${esc(r.verdict)}</div><div class="vwhy">${tagHtml(r)}<span class="vt"></span></div>
+    <span class="st ${r.status}">${STATUS[r.status]}</span><span class="basisnote">裁判已核对双方剧本，裁决不透露任何一方剧本的其他内容</span>
+    <div class="vbox">${votesHtml(r)}</div><button class="ok">知道了</button></div>`;
+  el.classList.remove('hidden');
+  el.scrollTop = 0;
+  setTimeout(() => typeText(el.querySelector('.vt'), r.text), 800);
+  el.querySelector('.ok').onclick = () => { el.classList.add('hidden'); overlayId = null; showNextOverlay(); };
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-vote]'); if (!b || !gameCode) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.disabled = true);
+  try { applyGame(await api(`/api/game/${gameCode}/vote`, {ruling_id: b.dataset.id, cid, vote: b.dataset.vote})); toast('已投票'); }
+  catch(err){ toast('投票失败：' + err.message); }
+  const vb = document.querySelector('#verdict .vbox'); const r = rulingById(b.dataset.id);
+  if (vb && r){ vb.innerHTML = votesHtml(r); const st = document.querySelector('#verdict .st'); if (st){ st.className = 'st ' + r.status; st.textContent = STATUS[r.status]; } }
+});
+// typewriter: reveal plain text, then swap in the rendered (tagged) version. Tap to skip.
+function typeText(el, text){
+  if (!el) return;
+  let i = 0; const done = () => { clearInterval(t); el.innerHTML = renderAnswer(text); };
+  const t = setInterval(() => { i += 2; el.textContent = text.slice(0, i); if (i >= text.length) done(); }, 22);
+  el.onclick = done;
+}
+function typeLast(){ const all = msgs.querySelectorAll('.a'); const a = all[all.length - 1]; if (a && history.length) typeText(a, history[history.length - 1].a); }
+function renderModeSeg(){
+  $('#modeSeg').classList.toggle('hidden', !gameCode);
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  qEl.placeholder = mode === 'table' ? '描述桌上的争议，比如：英雄进电梯能带走里面的受害者吗？' : '比如：怪物晕眩后还能挡路吗？';
+  $('#send').textContent = mode === 'table' ? '提请裁决' : '发送';
+}
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { mode = b.dataset.mode; renderModeSeg(); renderMsgs(); });
+function renderTable(pending, error){
+  const rs = (gameState && gameState.rulings) || [];
+  let h = rs.length ? '' : `<div class="empty">这里是本局的<b>全桌裁决记录</b>。<br>提请后，裁决会同时弹到每个人的手机上；<br>规则没写的情况由全桌投票。<br>裁决直接给结论并写明依据（通则 / 剧本规则 / 剧本覆盖通则），<br>但不透露任何一方剧本的其他内容。<br>每条裁决有编号，组成本局的<b>裁决书</b>：新问题会先查以前的裁决，<br>不重复、不矛盾；要改判须全桌表决。</div>`;
+  for (const r of rs) h += `<div class="q tq">${numLabel(r)}${esc(r.question)}</div>` + (r.status === 'pending'
+    ? `<div class="loading"><i></i><i></i><i></i>肃静！裁判正在核对双方剧本…</div>`
+    : `<div class="a rl${r.status === 'superseded' ? ' old' : ''}">${relHtml(r)}<strong>${esc(r.verdict)}</strong><br>${tagHtml(r)}${renderAnswer(r.text)}<br><span class="st ${r.status}">${STATUS[r.status]}</span>${votesHtml(r)}${r.status === 'failed' && r === rs[rs.length - 1] ? `<br><button class="retry" type="button" data-q="${esc(r.question)}">重试</button>` : ''}</div>`);
+  if (pending) h += `<div class="q tq">${esc(pending)}</div>` + (error ? `<div class="a err">${esc(error)}</div>` : `<div class="loading"><i></i><i></i><i></i>肃静！裁判正在核对双方剧本…</div>`);
+  msgs.innerHTML = h; msgs.scrollTop = msgs.scrollHeight;
+  const rb = msgs.querySelector('.retry');
+  if (rb) rb.onclick = () => { if (!busy) submitRuling(rb.dataset.q); };
+}
+async function submitRuling(q){
+  busy = true; $('#send').disabled = true; qEl.value = ''; qEl.style.height = '';
+  renderTable(q);
+  const req = api(`/api/game/${gameCode}/ruling`, {question: q, cid});
+  setTimeout(() => { closeSheet(); pollGame(); }, 600);
+  try { applyGame(await req); }
+  catch(err){ renderTable(q, err.status === 409 ? err.message : '裁决失败：' + err.message); if (err.status !== 409) qEl.value = q; }
+  finally { busy = false; $('#send').disabled = false; }
+}
+
+// ---------- shell API for table.js ----------
+window.BGM = {
+  $, esc, store, api, toast, choiceBox, cid, openSheet,
+  gameCode: () => gameCode,
+  // D36: there is only one game, so a phone that lands on #/join or #/table without a remembered code joins it
+  findGame: () => api(`/api/game/current?cid=${cid}`).then(st => { if (!gameCode) joinGame(st.code, st, false); return true; }).catch(() => false),
+  onTable: () => { if (routeWait){ routeWait = false; route(); } renderBookHint(); if (!$('#home').classList.contains('hidden')) renderGamebar(); renderToTable(); },
+  mountBooks: el => { const p = $('#bookPanel'); if (p){ el.appendChild(p); renderPreview(); renderBookHint(); } },  // D60 看剧本 sheet
+  parkBooks: () => { const p = $('#bookPanel'), hold = $('#bookHold'); if (p && hold && p.parentElement !== hold) hold.appendChild(p); },  // F1: closing keeps the node
+  lockSide,  // table-haunt.js: a side-picked helper's own side from View.me.side (null = no lock)
+  loadCards, openCards, addRecent,
+  // the room's haunt, for the table's top line (shared by everyone, set from 看剧本; CONTRACT v2 §4.10)
+  hauntText: () => { const n = gameState && gameState.haunt; return n ? `剧本 #${n}${titles[n] ? ' ' + titles[n].title_zh : ''}` : '剧本未定'; },
+  // Only the table / join screens leave; a phone reading a book or the card list stays there (same as pollGame's 404 path).
+  onEnded: () => { leaveGame(); if (/^#\/(join|table)$/.test(location.hash)) location.hash = ''; },
+  boot(){
+    const last = store.get('last');
+    if (last){ numEl.value = last.num; setSide(last.side === 'traitor' ? 'traitor' : 'hero'); }
+    fetch('/api/haunts').then(r => r.json()).then(list => { list.forEach(t => titles[t.num] = t); renderPreview(); }).catch(() => {});
+    if (gameCode) joinGame(gameCode);
+    // one game (D36): a reload outside a book / the card page goes back to the room, not the home page
+    if (gameCode && !location.hash) window.history.replaceState(null, '', location.pathname + location.search + '#/table');
+    route();
+    renderGamebar(); renderModeSeg();
+  },
+};
+})();
+</script>
+<script src="static/table-core.js"></script>
+<script src="static/table-haunt.js"></script>
+<script src="static/table.js"></script>
+<script src="static/table-dice.js"></script>
+<script>window.BGM.boot();</script>
+</body>
+</html>
