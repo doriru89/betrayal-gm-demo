@@ -1,128 +1,121 @@
 import React from 'react';
-import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate, Easing } from 'remotion';
+import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame, interpolate } from 'remotion';
 import { loadFont as loadFell } from '@remotion/google-fonts/IMFellEnglishSC';
-import { loadFont as loadFellItalic } from '@remotion/google-fonts/IMFellEnglish';
-import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
+import { loadFont as loadSpectral } from '@remotion/google-fonts/Spectral';
 import marks from './marks.json';
 
 const { fontFamily: FELL } = loadFell();
-const { fontFamily: FELL_I } = loadFellItalic();
-const { fontFamily: INTER } = loadInter();
+const { fontFamily: SPECTRAL } = loadSpectral();
 export const FPS = 30;
 
 type Who = 'gm' | 'hero' | 'traitor';
-type Scene = { from: number; to: number; rate: number; n: string; title: string; sub: string; phases?: { at: number; sub: string }[]; lit: Who[]; lit2?: Who[]; at?: number; tags?: Partial<Record<Who, string>>; tagAt?: number };
+const ALL: Who[] = ['gm', 'hero', 'traitor'];
 const m = marks as Record<string, number>;
-// source ranges (seconds in the recordings); every phone was recorded on the same script clock
+// a segment is a slice of the recordings (seconds; every phone was recorded on the same script clock) played at one speed:
+// clicks people need to see run at 1x, transitions faster, results hold at 1x
+type Seg = [from: number, to: number, rate: number];
+type Tags = Partial<Record<Who, string>>;
+type Scene = { segs: Seg[]; lit: Who[]; lit2?: Who[]; lit2At?: number; tags: Tags; tagAt: number; tags2?: Tags; tags2At?: number };
+const every = (t: string): Tags => ({ gm: t, hero: t, traitor: t });
+
 export const SCENES: Scene[] = [
-  { from: m.seat - 0.2, to: m.haunt, rate: 1.5, n: '1', title: 'Everyone takes a seat', sub: 'One phone becomes the GM; each player picks a character and a seat.', lit: ['gm', 'hero', 'traitor'] },
-  { from: m.haunt, to: m.haunt_end, rate: 1.1, n: '2', title: 'The haunt begins', sub: 'The table picks the haunt; each player opens only their own side’s book.', phases: [{ at: 0.42, sub: 'The traitor confirms before the book opens. The heroes’ phones never receive the traitor’s book, and the other way round.' }], lit: ['hero', 'traitor'], tags: { hero: 'Heroes’ book only', traitor: 'Traitor’s book only' }, tagAt: 0.25 },
-  { from: m.dice - 0.3, to: m.traitor_card - 0.4, rate: 1, n: '3', title: 'One roll, every phone', sub: 'The dice are rolled once for the table; every phone plays the same throw.', lit: ['gm', 'hero', 'traitor'], tags: { gm: 'Same throw', hero: 'Same throw', traitor: 'Same throw' }, tagAt: 0.55 },
-  { from: m.traitor_card, to: m.traitor_ask_end, rate: 1.9, n: '4', title: 'The traitor checks a card and asks privately', sub: 'Only the traitor sees the answer, and it keeps the heroes’ secrets.', lit: ['traitor'], tags: { traitor: 'Only this phone gets the answer' }, tagAt: 0.4 },
-  { from: m.ruling - 0.2, to: m.ruling_end - 0.8, rate: 1, n: '5', title: 'A hero calls a table ruling', sub: 'The hero disputes it: does she still roll for the water after being pulled in?', phases: [{ at: 0.14, sub: '“Silence!” on every phone while the referee checks both books.' }, { at: 0.42, sub: 'One ruling for the whole table: a direct verdict and its basis, quoting neither book.' }], lit: ['hero'], lit2: ['gm', 'hero', 'traitor'], at: 0.14, tags: { gm: 'Same ruling', hero: 'Same ruling', traitor: 'Same ruling' }, tagAt: 0.45 },
-  { from: m.search, to: m.peek, rate: 1.3, n: '6', title: 'Search a card, take it', sub: 'The hero types the initials “oc” and puts the Oilskin Coat in front of her seat.', lit: ['hero'], tags: { hero: 'Oilskin Coat → in front of Vivian' }, tagAt: 0.75 },
-  { from: m.peek, to: m.end, rate: 1, n: '7', title: 'Across the table', sub: 'The traitor taps the hero’s portrait and sees her traits and cards.', lit: ['traitor'], tags: { traitor: 'Vivian’s traits and cards' }, tagAt: 0.35 },
+  { segs: [[m.seat - 0.2, m.seated, 1], [m.seated, m.haunt, 3]], lit: ALL,
+    tags: { gm: 'Joins as the GM', hero: 'Picks Vivian, seat 3', traitor: 'Picks Longfellow, seat 6' }, tagAt: m.seat + 0.6 },
+  { segs: [[m.haunt, m.book_open, 3], [m.book_open, m.book_end, 1]], lit: ['hero', 'traitor'],
+    tags: { hero: 'Heroes’ book only', traitor: 'Traitor’s book only' }, tagAt: m.book_open },
+  { segs: [[m.dice - 0.2, m.dice_thrown + 0.3, 1], [m.dice_thrown + 0.3, m.dice_land - 0.3, 2], [m.dice_land - 0.3, m.dice_end, 1]], lit: ALL,
+    tags: every('Same throw'), tagAt: m.dice_land - 0.3 },
+  { segs: [[m.traitor_card, m.traitor_ask, 3], [m.traitor_ask, m.traitor_ask_end - 1.2, 2], [m.traitor_ask_end - 1.2, m.traitor_ask_end, 1]], lit: ['traitor'],
+    tags: { traitor: 'Plotting: can the Wet Rope drag Vivian into the flood?', gm: 'Nothing on this phone', hero: 'Nothing on this phone' }, tagAt: m.traitor_ask },
+  { segs: [[m.search, m.take, 1.5], [m.take, m.take_end, 1]], lit: ['hero'],
+    tags: { hero: 'Not sure what her new card does: finds it by initials, keeps it' }, tagAt: m.search + 0.2 },
+  { segs: [[m.peek - 0.1, m.peek_end, 1]], lit: ['traitor'],
+    tags: { traitor: 'Sizing Vivian up before he attacks' }, tagAt: m.peek + 0.2 },
+  { segs: [[m.ruling - 0.1, m.silence - 0.1, 2.5], [m.silence - 0.1, m.silence + 1.6, 1], [m.silence + 1.6, m.verdict - 0.1, 3],
+      [m.verdict - 0.1, m.verdict + 1, 1], [m.verdict + 1, m.verdict + 3.5, 2], [m.verdict + 3.5, m.end, 1]],
+    lit: ['hero'], lit2: ALL, lit2At: m.silence - 0.1,
+    tags: { hero: 'Pulled into the flood: does she still roll?' }, tagAt: m.ruling, tags2: every('Same ruling on every phone'), tags2At: m.verdict },
 ];
-const INTRO = 1.8, OUTRO = 1.5;
-const len = (s: Scene) => Math.round(((s.to - s.from) / s.rate) * FPS);
-export const TOTAL = Math.round(INTRO * FPS) + SCENES.reduce((a, s) => a + len(s), 0) + Math.round(OUTRO * FPS);
+const INTRO = 0.5, OUTRO = 1.2;
+const nf = (s: Seg) => Math.round(((s[1] - s[0]) / s[2]) * FPS);
+// the cut, flattened: each segment with its scene and its first output frame
+const CUT: { seg: Seg; scene: number; start: number }[] = [];
+{ let at = Math.round(INTRO * FPS); SCENES.forEach((sc, i) => sc.segs.forEach(seg => { CUT.push({ seg, scene: i, start: at }); at += nf(seg); })); }
+const last = CUT[CUT.length - 1];
+export const TOTAL = last.start + nf(last.seg) + Math.round(OUTRO * FPS);
 
-const C = { ink: '#0d0b0a', paper: '#e9dcc0', paper2: '#cbb894', brass: '#c9a35a', muted: '#9c8f7a', blood: '#8e2b23' };
-const DAMASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23c9a35a' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M60 10c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M60 90c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M0 80c18-18 42-18 60 0c-18 18-42 18-60 0zM60 80c18-18 42-18 60 0c-18 18-42 18-60 0z'/%3E%3Ccircle cx='60' cy='80' r='4'/%3E%3C/g%3E%3C/svg%3E\")";
+// output frame -> scene and the recording time on screen
+function at(f: number) {
+  if (f < CUT[0].start) return { scene: 0, src: CUT[0].seg[0] };
+  for (let i = CUT.length - 1; i >= 0; i--) {
+    const c = CUT[i];
+    if (f >= c.start) return { scene: c.scene, src: Math.min(c.seg[1], c.seg[0] + ((f - c.start) / FPS) * c.seg[2]) };
+  }
+  return { scene: 0, src: 0 };
+}
+const litAt = (f: number, k: Who) => { const { scene, src } = at(f); const s = SCENES[scene];
+  return (s.lit2 && src >= (s.lit2At ?? 0) ? s.lit2 : s.lit).includes(k) ? 1 : 0; };
+const tagAt = (f: number, k: Who) => { const { scene, src } = at(f); const s = SCENES[scene];
+  if (s.tags2 && src >= (s.tags2At ?? 0)) return s.tags2[k]; return src >= s.tagAt ? s.tags[k] : undefined; };
+// changes ease over the last few frames: the share of recent frames already in the new state
+const eased = (f: number, n: number, same: (g: number) => number) => { let a = 0; for (let g = f - n + 1; g <= f; g++) a += same(Math.max(0, g)); return a / n; };
 
-const PH_W = 390, PH_H = 844, BEZ = 12, GAP = 34;
+const C = { ink: '#0E0C0B', ink2: '#181513', bone: '#E8E1D5', muted: '#9A9087', gm: '#D9CBB0', hero: '#8FA8C8', traitor: '#C9786B' };
+const PH_W = 390, PH_H = 844, BEZ = 11, GAP = 34;
 const PHONES: { k: Who; label: string; sub: string }[] = [
   { k: 'gm', label: 'The GM', sub: 'has read both books' },
-  { k: 'hero', label: 'A hero', sub: 'Vivian · Heroes’ book' },
-  { k: 'traitor', label: 'The traitor', sub: 'Longfellow · Traitor’s book' },
+  { k: 'hero', label: 'A hero', sub: 'Vivian, Heroes’ book' },
+  { k: 'traitor', label: 'The traitor', sub: 'Longfellow, Traitor’s book' },
 ];
 
-// which scene is on screen, and how far into it
-function sceneAt(f: number) {
-  let t = f - Math.round(INTRO * FPS);
-  if (t < 0) return { i: -1, t };
-  for (let i = 0; i < SCENES.length; i++) { const l = len(SCENES[i]); if (t < l) return { i, t }; t -= l; }
-  return { i: SCENES.length, t };
-}
-
-const Phone: React.FC<{ k: Who; lit: number; label: string; sub: string; tag?: string; tagOn: number }> = ({ k, lit, label, sub, tag, tagOn }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-    <div style={{ textAlign: 'center', opacity: interpolate(lit, [0, 1], [0.45, 1]) }}>
-      <div style={{ fontFamily: FELL, fontSize: 30, color: '#f3e7cc', lineHeight: 1 }}>{label}</div>
-      <div style={{ fontFamily: INTER, fontSize: 15, color: C.muted, marginTop: 4 }}>{sub}</div>
-    </div>
-    <div style={{
-      width: PH_W + BEZ * 2, height: PH_H + BEZ * 2, padding: BEZ, borderRadius: 46, position: 'relative',
-      background: 'linear-gradient(145deg,#2a231d,#0e0b09)',
-      boxShadow: '0 0 0 1px #3d3227, 0 26px 60px rgba(0,0,0,.7)',
-    }}>
-      <div style={{ width: PH_W, height: PH_H, borderRadius: 34, overflow: 'hidden', position: 'relative', background: '#111' }}>
-        <Seqs k={k} />
-        <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: interpolate(lit, [0, 1], [0.6, 0]) }} />
+const Phone: React.FC<{ k: Who; f: number; label: string; sub: string }> = ({ k, f, label, sub }) => {
+  const lit = eased(f, 8, g => litAt(g, k));
+  const tag = tagAt(f, k);
+  const tagOn = tag ? eased(f, 9, g => (tagAt(g, k) === tag ? 1 : 0)) : 0;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+      <div style={{ textAlign: 'center', opacity: interpolate(lit, [0, 1], [0.45, 1]) }}>
+        <div style={{ fontFamily: FELL, fontSize: 30, color: C[k], lineHeight: 1 }}>{label}</div>
+        <div style={{ fontFamily: SPECTRAL, fontSize: 17, color: C.muted, marginTop: 5 }}>{sub}</div>
+      </div>
+      <div style={{ width: PH_W + BEZ * 2, height: PH_H + BEZ * 2, padding: BEZ, borderRadius: 46, background: '#14110f', boxShadow: '0 0 0 1px #3a332d, 0 26px 60px rgba(0,0,0,.7)' }}>
+        <div style={{ width: PH_W, height: PH_H, borderRadius: 34, overflow: 'hidden', position: 'relative', background: '#111' }}>
+          <Seqs k={k} />
+          <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: interpolate(lit, [0, 1], [0.62, 0]) }} />
+        </div>
+      </div>
+      <div style={{ height: 70, width: PH_W + 10, display: 'flex', alignItems: 'flex-start', justifyContent: 'center' }}>
+        {tag && <div style={{ opacity: tagOn, transform: `translateY(${(1 - tagOn) * 8}px)`, fontFamily: SPECTRAL, fontWeight: 500, fontSize: 19, lineHeight: 1.3, textAlign: 'center',
+          color: C.bone, background: C.ink2, border: `1px solid ${C[k]}`, borderRadius: 3, padding: '7px 14px', maxWidth: PH_W }}>{tag}</div>}
       </div>
     </div>
-    <div style={{ height: 40, display: 'flex', alignItems: 'center' }}>
-      {tag && <div style={{ opacity: tagOn, transform: `translateY(${(1 - tagOn) * 10}px)`, fontFamily: INTER, fontWeight: 600, fontSize: 17, color: '#1b140c', background: '#d9b56a', borderRadius: 999, padding: '7px 16px', boxShadow: '0 6px 20px rgba(0,0,0,.5)' }}>{tag}</div>}
-    </div>
-  </div>
-);
+  );
+};
 
-// each scene plays its own slice of this phone's recording; the intro and outro hold a still frame
+// every segment plays its own slice of this phone's recording; the intro and outro hold a still frame
 const Seqs: React.FC<{ k: Who }> = ({ k }) => {
-  let at = Math.round(INTRO * FPS);
   const src = staticFile(`${k}.mp4`);
-  const last = SCENES[SCENES.length - 1];
   return (
     <>
-      <Sequence durationInFrames={at}><OffthreadVideo src={src} startFrom={Math.round(SCENES[0].from * FPS)} playbackRate={0.0001} muted /></Sequence>
-      {SCENES.map((s, i) => { const from = at; at += len(s); return (
-        <Sequence key={i} from={from} durationInFrames={len(s)}>
-          <OffthreadVideo src={src} startFrom={Math.round(s.from * FPS)} playbackRate={s.rate} muted />
+      <Sequence durationInFrames={CUT[0].start}><OffthreadVideo src={src} startFrom={Math.round(CUT[0].seg[0] * FPS)} playbackRate={0.0001} muted /></Sequence>
+      {CUT.map((c, i) => (
+        <Sequence key={i} from={c.start} durationInFrames={nf(c.seg)}>
+          <OffthreadVideo src={src} startFrom={Math.round(c.seg[0] * FPS)} playbackRate={c.seg[2]} muted />
         </Sequence>
-      ); })}
-      <Sequence from={at}><OffthreadVideo src={src} startFrom={Math.round(last.to * FPS) - 2} playbackRate={0.0001} muted /></Sequence>
+      ))}
+      <Sequence from={last.start + nf(last.seg)}><OffthreadVideo src={src} startFrom={Math.round(last.seg[1] * FPS) - 2} playbackRate={0.0001} muted /></Sequence>
     </>
   );
 };
 
-// the caption under the step title can change partway through a step (phases)
-const Sub: React.FC<{ s: Scene; t: number }> = ({ s, t }) => {
-  const ps = [{ at: 0, sub: s.sub }, ...(s.phases || [])];
-  let k = 0; ps.forEach((p, i) => { if (t >= p.at * len(s)) k = i; });
-  const o = interpolate(t - ps[k].at * len(s), [0, 8], [k ? 0 : 1, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  return <div style={{ fontFamily: INTER, fontSize: 21, lineHeight: 1.5, color: C.paper2, marginTop: 16, opacity: o, minHeight: 96 }}>{ps[k].sub}</div>;
-};
-
 export const Demo: React.FC = () => {
   const f = useCurrentFrame();
-  const { i, t } = sceneAt(f);
-  const s = i >= 0 && i < SCENES.length ? SCENES[i] : null;
-  // highlight: ease in over 8 frames at each scene start
-  const prev = i > 0 && i <= SCENES.length ? SCENES[i - 1] : null;
-  const ease = interpolate(t, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.quad) });
-  const litOf = (k: Who) => {
-    if (!s) return 1;
-    const litSet = (x: Scene, tt: number) => (x.lit2 && tt >= (x.at || 0) * len(x) ? x.lit2 : x.lit);
-    const endSet = (x: Scene) => x.lit2 || x.lit;
-    if (s.lit2 && t >= (s.at || 0) * len(s)) {
-      const t2 = t - Math.round((s.at || 0) * len(s));
-      const e2 = interpolate(t2, [0, 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-      const b0 = s.lit.includes(k) ? 1 : 0, n0 = s.lit2.includes(k) ? 1 : 0;
-      return b0 + (n0 - b0) * e2;
-    }
-    const now = litSet(s, t).includes(k) ? 1 : 0, before = prev ? (endSet(prev).includes(k) ? 1 : 0) : 1;
-    return before + (now - before) * ease;
-  };
-  const capIn = interpolate(t, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const fadeIn = interpolate(f, [0, 18], [0, 1], { extrapolateRight: 'clamp' });
-  const fadeOut = interpolate(f, [TOTAL - 20, TOTAL - 1], [1, 0], { extrapolateLeft: 'clamp' });
+  const fade = interpolate(f, [0, 12], [0, 1], { extrapolateRight: 'clamp' }) * interpolate(f, [TOTAL - 18, TOTAL - 1], [1, 0], { extrapolateLeft: 'clamp' });
   return (
-    <AbsoluteFill style={{ background: C.ink, backgroundImage: `radial-gradient(900px 600px at 70% 0%, rgba(201,163,90,.12), transparent 60%), radial-gradient(900px 700px at 20% 110%, rgba(142,43,35,.18), transparent 60%), ${DAMASK}`, opacity: fadeIn * fadeOut }}>
-      {/* the three phones */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 20, display: 'flex', justifyContent: 'center', gap: GAP }}>
-        {PHONES.map(p => <Phone key={p.k} k={p.k} lit={litOf(p.k)} label={p.label} sub={p.sub} tag={s && s.tags ? s.tags[p.k] : undefined} tagOn={s ? interpolate(t, [(s.tagAt || 0) * len(s), (s.tagAt || 0) * len(s) + 9], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0} />)}
+    <AbsoluteFill style={{ background: C.ink, backgroundImage: 'radial-gradient(1000px 650px at 50% -10%, rgba(232,225,213,.05), transparent 60%), radial-gradient(900px 600px at 50% 115%, rgba(122,46,42,.18), transparent 60%)', opacity: fade }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 18, display: 'flex', justifyContent: 'center', gap: GAP }}>
+        {PHONES.map(p => <Phone key={p.k} k={p.k} f={f} label={p.label} sub={p.sub} />)}
       </div>
-
     </AbsoluteFill>
   );
 };

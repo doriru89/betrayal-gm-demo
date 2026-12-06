@@ -35,34 +35,48 @@ await ph[ONLY].bringToFront();
 await T(2500);
 
 mark('seat');
-await Promise.all([ steps.seatGm(ph), (async () => { await T(500); await steps.seatPlayer(ph.hero, 'vivian_lopez', 3); })(),
+// the hero's pick is the slow part of the cut: the list glides past, then Vivian, then the seat
+const heroSeat = async () => {
+  const p = ph.hero;
+  await T(500); await p.click('[data-role=player]'); await p.waitForTimeout(600);
+  await p.evaluate(() => window.scrollTo({ top: 520, behavior: 'smooth' })); await T(1000);
+  await p.locator('[data-c=vivian_lopez]').evaluate(e => e.scrollIntoView({ behavior: 'smooth', block: 'center' })); await T(700);
+  await p.click('[data-c=vivian_lopez]'); await p.waitForTimeout(700);
+  await p.click('.spot[data-s="3"]'); await p.waitForTimeout(500);
+  await p.click('#jSit'); await p.waitForTimeout(500); await p.locator('.modal .yes').last().click();
+  await T(900); mark('seated');
+};
+await Promise.all([ steps.seatGm(ph), heroSeat(),
   (async () => { await T(1100); await steps.seatPlayer(ph.traitor, 'professor_longfellow', 6); })() ]);
-await T(1800);
+await T(1200);
 
 mark('haunt');
 await steps.openBook(ph.hero, 'hero', true);
 await T(400);
 await steps.openBook(ph.traitor, 'traitor', false);
-await T(1500);
-await T(1200);
+await T(900);
+mark('book_open');
+await T(1300);
 await Promise.all([smooth(ph.hero, 300), smooth(ph.traitor, 330)]);
-await T(2600);
-await Promise.all([smooth(ph.hero, 640), smooth(ph.traitor, 700)]);
-await T(2600);
-mark('haunt_end');
+await T(2200);
+mark('book_end');
 await Promise.all([steps.toTable(ph.hero), steps.toTable(ph.traitor)]);
 await T(900);
 
 mark('dice');
 await steps.roll(ph.hero, 4);
-await T(7000);
+mark('dice_thrown');
+await ph.hero.waitForSelector('.dthrow.landed', { timeout: 9000 }).catch(() => {});
+mark('dice_land');
+await T(1900);
+mark('dice_end');
 for (const k in ph) await ph[k].mouse.click(W / 2, H * 0.6);   // "tap to close" the dice
 await T(700);
 
 mark('traitor_card');
 await steps.searchCard(ph.traitor, 'wet');
 await steps.openCard(ph.traitor, 'Wet Rope');
-await T(1800);
+await T(1200);
 mark('traitor_ask');
 await steps.ask(ph.traitor, 'private', 'Wet Rope');
 await T(7800);
@@ -71,25 +85,32 @@ await steps.closeSheet(ph.traitor);
 await steps.toTable(ph.traitor);
 await T(600);
 
-mark('ruling');
-await steps.ask(ph.hero, 'table', 'pulled me');
-await T(13000);
-mark('ruling_end');
-for (const k in ph) await steps.closeVerdict(ph[k]);
-await steps.closeSheet(ph.hero);
-await T(600);
-
 mark('search');
 await steps.searchCard(ph.hero, 'oc');
 await steps.openCard(ph.hero, 'Oilskin Coat');
-await T(900);
+await T(600);
+mark('take');
 await steps.take(ph.hero, 'Oilskin Coat');
-await T(1800);
+await T(1600);
+mark('take_end');
+await steps.toTable(ph.hero);
+await T(600);
+
 mark('peek');
 await steps.openSeat(ph.traitor, 3);
 await T(800);
 await ph.traitor.evaluate(() => { const s = document.querySelector('#tSheet .sb, #tSheet'); if (s) s.scrollTo({ top: 400, behavior: 'smooth' }); });
-await T(3500);
+await T(2600);
+mark('peek_end');
+await steps.closeSheet(ph.traitor);
+await T(800);
+
+mark('ruling');
+await steps.ask(ph.hero, 'table', 'pulled me');
+const stamp = txt => ph.gm.waitForFunction(t => { const v = document.querySelector('#verdict'); return v && !v.classList.contains('hidden') && v.querySelector('.stamp')?.textContent === t; }, txt, { timeout: 20000 }).catch(() => {});
+await stamp('Silence!'); mark('silence');
+await stamp('Ruling!'); mark('verdict');
+await T(7000);
 mark('end');
 
 await ctx.close(); await b.close();
