@@ -26,9 +26,14 @@ body{margin:0;color:var(--bone);font:17px/1.65 Spectral,Georgia,serif;background
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23E8E1D5' stroke-opacity='.035' stroke-width='1.2'%3E%3Cpath d='M60 10c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M60 90c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M0 80c18-18 42-18 60 0c-18 18-42 18-60 0zM60 80c18-18 42-18 60 0c-18 18-42 18-60 0z'/%3E%3Ccircle cx='60' cy='80' r='4'/%3E%3C/g%3E%3C/svg%3E")}
 a{color:var(--bone)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header{text-align:center;padding:60px 0 40px}
+header{text-align:center;padding:0 0 34px}
+.hero{position:relative;min-height:min(72vh,640px);display:grid;place-items:center;padding:60px 16px 70px;overflow:hidden;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;background:url(media/table.jpg) center/cover;filter:saturate(.7) brightness(.66);z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 50% 45%,rgba(14,12,11,.5),rgba(14,12,11,.62) 80%),linear-gradient(transparent 55%,var(--ink))}
+.hero .in{max-width:760px}
 h1{font:400 clamp(46px,8vw,92px)/1 "IM Fell English SC",Georgia,serif;margin:14px 0 8px;color:#f1eadc;text-shadow:0 2px 0 #000}
 .tag{font:italic 400 clamp(19px,2.2vw,23px)/1.55 Spectral,Georgia,serif;color:var(--bone2);margin:0 auto;max-width:760px}
+.aside{margin:14px auto 0;max-width:560px;color:var(--bone2);font-size:16px}
 .blood{color:var(--blood);font-style:normal;font-family:"IM Fell English SC",Georgia,serif;letter-spacing:.02em}
 .cta{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:center;margin-top:30px}
 .btn{display:inline-flex;align-items:center;font:500 16px Spectral,Georgia,serif;letter-spacing:.03em;text-decoration:none;padding:6px 0;border:0;border-bottom:1px solid var(--line);color:var(--bone2);background:none;transition:color .25s var(--ease),border-color .25s var(--ease)}
@@ -36,8 +41,6 @@ h1{font:400 clamp(46px,8vw,92px)/1 "IM Fell English SC",Georgia,serif;margin:14p
 .btn.main:hover{background:var(--blood-deep);border-color:var(--blood)}
 .btn:not(.main):hover{color:var(--bone);border-color:var(--bone2)}
 .btn:focus-visible{outline:1px solid var(--bone);outline-offset:4px}
-.roles{display:flex;gap:12px 22px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--bone2)}
-.roles span{display:inline-flex;align-items:center;gap:9px}
 .face{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px currentColor}
 .mono{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px currentColor;font:400 13px/1 "IM Fell English SC",serif}
 .r-gm{color:var(--gm)} .r-hero{color:var(--hero)} .r-traitor{color:var(--traitor)}
@@ -93,14 +96,16 @@ header,section,footer{position:relative;z-index:1}
 <body>
 <div class="fog" aria-hidden="true"><i></i></div>
 <div class="candle" aria-hidden="true"></div>
-<header class="wrap">
+<header>
+ <div class="hero"><div class="in">
   <h1>Betrayal GM</h1>
-  <p class="tag">In <i>Betrayal at House on the Hill</i>, one friend secretly turns traitor halfway through, and each side plays from a secret book. This app gives the table one <span class="blood">AI referee</span> that has read both books, and gives each phone only its own side.</p>
+  <p class="tag">An <span class="blood">AI referee</span> that ends rules arguments at the board game table.</p>
+  <p class="aside">Made for <i>Betrayal at House on the Hill</i>, where one friend turns traitor and each side keeps a secret book. Each phone sees only its own side.</p>
   <div class="cta">
     <a class="btn main" href="play.html">Try the live demo</a>
     <a class="btn" href="#watch">Watch a game in under a minute</a>
   </div>
-  <div class="roles"><span class="r-gm"><i class="mono" aria-hidden="true">GM</i>The GM runs the table</span><span class="r-hero"><img class="face" src="media/faces/vivian_lopez.png" alt="">Vivian, a hero, reads the Heroes’ book</span><span class="r-traitor"><img class="face" src="media/faces/professor_longfellow.png" alt="">Longfellow, the traitor, reads the Traitor’s book</span></div>
+ </div></div>
 </header>
 
 <section class="wrap" id="watch">
@@ -114,13 +119,13 @@ header,section,footer{position:relative;z-index:1}
 </section>
 <section class="wrap rules" id="rules">
   <h2>Three rules it never breaks</h2>
-  <p class="sub">Each one came from the table. Quotes are from the group, translated from Chinese.</p>
-  <div class="rule"><h3>A hero never sees the Traitor’s book, and the traitor never sees the Heroes’ book</h3>
-    <p>The server sends one side’s book per request, the traitor confirms every time they open theirs, and a private answer from the referee keeps the other side’s secrets.<q>Never let a hero see the traitor’s book, or the other way round.</q></p></div>
+  <p class="sub">Each came from the table, in the group’s words (translated from Chinese).</p>
+  <div class="rule"><h3>Heroes never see the Traitor’s book, and the traitor never sees theirs</h3>
+    <p>The server sends one book per request.<q>Never let a hero see the traitor’s book, or the other way round.</q></p></div>
   <div class="rule"><h3>The app never says who the traitor is</h3>
-    <p>Nothing in the interface or the data names a traitor. The rulebook’s traitor tables are cut before they reach the referee; asked, it says the table decides.<q>You don’t need to define the traitor. We assign it ourselves.</q></p></div>
-  <div class="rule"><h3>A table ruling gives a straight answer and spoils nobody</h3>
-    <p>In one game the referee had read the deciding line and still answered “it depends”. Now every phone gets a verdict first and the one fact behind it, never a quote or which book it came from.<q>A ruling should give a direct answer. And it can’t spoil either side; everyone sees it.</q></p></div>
+    <p>No screen or record names one.<q>You don’t need to define the traitor. We assign it ourselves.</q></p></div>
+  <div class="rule"><h3>A ruling is a straight answer that spoils nobody</h3>
+    <p>A verdict and the one fact behind it, never a quote from either book.<q>Rulings should give a direct answer.</q><q>It can’t spoil either side; everyone sees it.</q></p></div>
 </section>
 <footer class="wrap">
   <p>Built by Austin Zheng for his own game group. The real app runs on his Mac: friends' phones join over home Wi-Fi, and the referee reads the official rulebook and both haunt books through Claude Code.</p>
@@ -129,7 +134,7 @@ header,section,footer{position:relative;z-index:1}
 <script>
 (() => {
   // t = where the step starts in the video (seconds); who = phones that matter in that step
-  const STEPS = [{"t": 1.8, "title": "Everyone takes a seat", "who": ["gm", "hero", "traitor"], "what": "One phone joins as the GM; each player picks a character and a seat, matching where they sit at the real table.", "tech": "Each phone is one identity. The server keeps seats and traits, and never stores who is on which side."}, {"t": 5.13, "title": "The haunt begins", "who": ["hero", "traitor"], "what": "The table picks the haunt. Each player opens only their own side’s book; the traitor confirms first.", "tech": "The server sends one side’s book per request. The other book never reaches the phone."}, {"t": 17.43, "title": "One roll, every phone", "who": ["gm", "hero", "traitor"], "what": "A hero rolls four dice. Every phone at the table plays the same throw.", "tech": "The roll happens once, on the server, with secure randomness; phones only animate the result, so nobody can quietly re-roll."}, {"t": 25.77, "title": "The traitor asks privately", "who": ["traitor"], "what": "The traitor checks the Wet Rope card, then asks the referee about it. Only the traitor’s phone gets the answer.", "tech": "The referee reads both books for every question but answers for the asker’s side. Anything that depends on the other side’s secrets gets the same sentence whether the hidden answer is yes or no."}, {"t": 32.33, "title": "A hero calls a table ruling", "who": ["gm", "hero", "traitor"], "what": "The hero disputes it. Every phone flashes “Silence!”, then shows one ruling: a direct verdict and its basis.", "tech": "Verdict first, never “it depends”. It quotes neither book and becomes a numbered precedent for the rest of the game; with no written rule, the table votes."}, {"t": 46.0, "title": "Search a card, take it", "who": ["hero"], "what": "The hero types the initials “oc” and puts the Oilskin Coat in front of her seat.", "tech": "Search matches names and initials (pinyin initials in the Chinese app). One physical card sits in front of one seat."}, {"t": 50.33, "title": "Across the table", "who": ["traitor"], "what": "The traitor taps the hero’s portrait and sees her traits and cards, without leaning across the table.", "tech": "Traits and cards are shared table state, polled by every phone."}];
+  const STEPS = [{"t": 1.8, "title": "Everyone takes a seat", "who": ["gm", "hero", "traitor"], "what": "One phone is the GM; each player picks a character and the seat they sit in.", "tech": "Each phone is one identity. The server never records who is on which side."}, {"t": 5.13, "title": "The haunt begins", "who": ["hero", "traitor"], "what": "Each player opens only their own side’s secret book.", "tech": "The server sends one side’s book per request; the other never reaches the phone."}, {"t": 17.43, "title": "One roll, every phone", "who": ["gm", "hero", "traitor"], "what": "A hero rolls four dice; every phone plays the same throw.", "tech": "Rolled once on the server, so nobody can quietly re-roll."}, {"t": 25.77, "title": "The traitor asks privately", "who": ["traitor"], "what": "The traitor asks the referee about a card. Only the traitor sees the answer.", "tech": "The referee reads both books but never leaks the other side’s secrets."}, {"t": 32.33, "title": "A hero calls a table ruling", "who": ["gm", "hero", "traitor"], "what": "Every phone shows one ruling: a verdict and its basis.", "tech": "Verdict first, never “it depends”, and it quotes neither book."}, {"t": 46.0, "title": "Search a card, take it", "who": ["hero"], "what": "The hero types “oc” and takes the Oilskin Coat.", "tech": "Search matches names and initials."}, {"t": 50.33, "title": "Across the table", "who": ["traitor"], "what": "The traitor taps the hero’s portrait to see her traits and cards.", "tech": "Traits and cards are shared table state."}];
   const C = { gm: 'var(--gm)', hero: 'var(--hero)', traitor: 'var(--traitor)' };
   const F = { hero: 'vivian_lopez', traitor: 'professor_longfellow' }, N = { gm: 'The GM', hero: 'Vivian (hero)', traitor: 'Longfellow (traitor)' };
   const ol = document.getElementById('steps'), v = document.getElementById('vid');
