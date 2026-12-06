@@ -11,19 +11,19 @@ const { fontFamily: INTER } = loadInter();
 export const FPS = 30;
 
 type Who = 'gm' | 'hero' | 'traitor';
-type Scene = { from: number; to: number; rate: number; n: string; title: string; sub: string; lit: Who[]; lit2?: Who[]; at?: number; tags?: Partial<Record<Who, string>>; tagAt?: number };
+type Scene = { from: number; to: number; rate: number; n: string; title: string; sub: string; phases?: { at: number; sub: string }[]; lit: Who[]; lit2?: Who[]; at?: number; tags?: Partial<Record<Who, string>>; tagAt?: number };
 const m = marks as Record<string, number>;
 // source ranges (seconds in the recordings); every phone was recorded on the same script clock
 export const SCENES: Scene[] = [
-  { from: m.seat - 0.2, to: m.haunt, rate: 1, n: '1', title: 'Everyone takes a seat', sub: 'One phone becomes the GM; each player picks a character and a seat.', lit: ['gm', 'hero', 'traitor'] },
-  { from: m.haunt, to: m.haunt_end, rate: 1.5, n: '2', title: 'The haunt begins', sub: 'Each player opens only their own side’s book. The other book never reaches their phone.', lit: ['hero', 'traitor'], tags: { hero: 'Heroes’ book only', traitor: 'Traitor’s book only' }, tagAt: 0.25 },
+  { from: m.seat - 0.2, to: m.haunt, rate: 1.5, n: '1', title: 'Everyone takes a seat', sub: 'One phone becomes the GM; each player picks a character and a seat.', lit: ['gm', 'hero', 'traitor'] },
+  { from: m.haunt, to: m.haunt_end, rate: 1.1, n: '2', title: 'The haunt begins', sub: 'The table picks the haunt; each player opens only their own side’s book.', phases: [{ at: 0.42, sub: 'The traitor confirms before the book opens. The heroes’ phones never receive the traitor’s book, and the other way round.' }], lit: ['hero', 'traitor'], tags: { hero: 'Heroes’ book only', traitor: 'Traitor’s book only' }, tagAt: 0.25 },
   { from: m.dice - 0.3, to: m.traitor_card - 0.4, rate: 1, n: '3', title: 'One roll, every phone', sub: 'The dice are rolled once for the table; every phone plays the same throw.', lit: ['gm', 'hero', 'traitor'], tags: { gm: 'Same throw', hero: 'Same throw', traitor: 'Same throw' }, tagAt: 0.55 },
-  { from: m.traitor_card, to: m.traitor_ask_end, rate: 1.4, n: '4', title: 'The traitor checks a card and asks privately', sub: 'Only the traitor sees the answer, and it keeps the heroes’ secrets.', lit: ['traitor'], tags: { traitor: 'Only this phone gets the answer' }, tagAt: 0.4 },
-  { from: m.ruling - 0.2, to: m.ruling_end - 1.6, rate: 1.25, n: '5', title: 'A hero calls a table ruling', sub: '“Silence!” on every phone, then one ruling for the whole table.', lit: ['hero'], lit2: ['gm', 'hero', 'traitor'], at: 0.22, tags: { gm: 'Same ruling', hero: 'Same ruling', traitor: 'Same ruling' }, tagAt: 0.6 },
-  { from: m.search, to: m.peek, rate: 1.1, n: '6', title: 'Search a card, take it', sub: 'The hero types the initials “oc” and puts the Oilskin Coat in front of her seat.', lit: ['hero'], tags: { hero: 'Oilskin Coat → in front of June' }, tagAt: 0.75 },
-  { from: m.peek, to: m.end, rate: 1, n: '7', title: 'Across the table', sub: 'The traitor taps the hero’s portrait and sees her traits and cards.', lit: ['traitor'], tags: { traitor: 'June’s traits and cards' }, tagAt: 0.35 },
+  { from: m.traitor_card, to: m.traitor_ask_end, rate: 1.9, n: '4', title: 'The traitor checks a card and asks privately', sub: 'Only the traitor sees the answer, and it keeps the heroes’ secrets.', lit: ['traitor'], tags: { traitor: 'Only this phone gets the answer' }, tagAt: 0.4 },
+  { from: m.ruling - 0.2, to: m.ruling_end - 0.8, rate: 1, n: '5', title: 'A hero calls a table ruling', sub: 'The hero disputes it: does she still roll for the water after being pulled in?', phases: [{ at: 0.14, sub: '“Silence!” on every phone while the referee checks both books.' }, { at: 0.42, sub: 'One ruling for the whole table: a direct verdict and its basis, quoting neither book.' }], lit: ['hero'], lit2: ['gm', 'hero', 'traitor'], at: 0.14, tags: { gm: 'Same ruling', hero: 'Same ruling', traitor: 'Same ruling' }, tagAt: 0.45 },
+  { from: m.search, to: m.peek, rate: 1.3, n: '6', title: 'Search a card, take it', sub: 'The hero types the initials “oc” and puts the Oilskin Coat in front of her seat.', lit: ['hero'], tags: { hero: 'Oilskin Coat → in front of Vivian' }, tagAt: 0.75 },
+  { from: m.peek, to: m.end, rate: 1, n: '7', title: 'Across the table', sub: 'The traitor taps the hero’s portrait and sees her traits and cards.', lit: ['traitor'], tags: { traitor: 'Vivian’s traits and cards' }, tagAt: 0.35 },
 ];
-const INTRO = 2.5, OUTRO = 1.5;
+const INTRO = 1.8, OUTRO = 1.5;
 const len = (s: Scene) => Math.round(((s.to - s.from) / s.rate) * FPS);
 export const TOTAL = Math.round(INTRO * FPS) + SCENES.reduce((a, s) => a + len(s), 0) + Math.round(OUTRO * FPS);
 
@@ -33,8 +33,8 @@ const DAMASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 const PH_W = 390, PH_H = 844, BEZ = 12, GAP = 34;
 const PHONES: { k: Who; label: string; sub: string }[] = [
   { k: 'gm', label: 'The GM', sub: 'has read both books' },
-  { k: 'hero', label: 'A hero', sub: 'June · Heroes’ book' },
-  { k: 'traitor', label: 'The traitor', sub: 'Silas · Traitor’s book' },
+  { k: 'hero', label: 'A hero', sub: 'Vivian · Heroes’ book' },
+  { k: 'traitor', label: 'The traitor', sub: 'Longfellow · Traitor’s book' },
 ];
 
 // which scene is on screen, and how far into it
@@ -54,11 +54,11 @@ const Phone: React.FC<{ k: Who; lit: number; label: string; sub: string; tag?: s
     <div style={{
       width: PH_W + BEZ * 2, height: PH_H + BEZ * 2, padding: BEZ, borderRadius: 46, position: 'relative',
       background: 'linear-gradient(145deg,#2a231d,#0e0b09)',
-      boxShadow: `0 0 0 1px #3d3227, 0 26px 60px rgba(0,0,0,.7), 0 0 ${Math.round(70 * lit)}px rgba(214,170,90,${0.55 * lit}), 0 0 0 ${3 * lit}px rgba(201,163,90,${lit})`,
+      boxShadow: '0 0 0 1px #3d3227, 0 26px 60px rgba(0,0,0,.7)',
     }}>
       <div style={{ width: PH_W, height: PH_H, borderRadius: 34, overflow: 'hidden', position: 'relative', background: '#111' }}>
         <Seqs k={k} />
-        <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: interpolate(lit, [0, 1], [0.55, 0]) }} />
+        <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: interpolate(lit, [0, 1], [0.6, 0]) }} />
       </div>
     </div>
     <div style={{ height: 40, display: 'flex', alignItems: 'center' }}>
@@ -83,6 +83,14 @@ const Seqs: React.FC<{ k: Who }> = ({ k }) => {
       <Sequence from={at}><OffthreadVideo src={src} startFrom={Math.round(last.to * FPS) - 2} playbackRate={0.0001} muted /></Sequence>
     </>
   );
+};
+
+// the caption under the step title can change partway through a step (phases)
+const Sub: React.FC<{ s: Scene; t: number }> = ({ s, t }) => {
+  const ps = [{ at: 0, sub: s.sub }, ...(s.phases || [])];
+  let k = 0; ps.forEach((p, i) => { if (t >= p.at * len(s)) k = i; });
+  const o = interpolate(t - ps[k].at * len(s), [0, 8], [k ? 0 : 1, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return <div style={{ fontFamily: INTER, fontSize: 21, lineHeight: 1.5, color: C.paper2, marginTop: 16, opacity: o, minHeight: 96 }}>{ps[k].sub}</div>;
 };
 
 export const Demo: React.FC = () => {
@@ -127,7 +135,7 @@ export const Demo: React.FC = () => {
               <div style={{ width: 52, height: 52, borderRadius: '50%', border: `1.5px solid ${C.brass}`, color: C.brass, fontFamily: FELL, fontSize: 28, display: 'grid', placeItems: 'center' }}>{s.n}</div>
               <div style={{ fontFamily: FELL, fontSize: 40, color: '#f3e7cc', lineHeight: 1.05 }}>{s.title}</div>
             </div>
-            <div style={{ fontFamily: INTER, fontSize: 21, lineHeight: 1.5, color: C.paper2, marginTop: 16 }}>{s.sub}</div>
+            <Sub s={s} t={t} />
           </div>
         )}
         {!s && i < 0 && (

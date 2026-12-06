@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betrayal GM · Live</title>
+<meta name="description" content="A phone referee for a haunted-house board game where one friend turns traitor halfway through. Watch it, then take a seat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0b0a; --ink2:#16120f; --paper:#e9dcc0; --paper2:#cbb894; --brass:#c9a35a; --brass2:#8d6d34;
+  --blood:#8e2b23; --muted:#9c8f7a; --line:rgba(201,163,90,.28); --glow:rgba(255,190,110,.10);
+}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;color:var(--paper);font:16px/1.6 Inter,system-ui,sans-serif;background:var(--ink);
+  background-image:
+    radial-gradient(1200px 700px at 50% -10%, rgba(201,163,90,.13), transparent 60%),
+    radial-gradient(900px 600px at 50% 110%, rgba(142,43,35,.16), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23c9a35a' stroke-opacity='.06' stroke-width='1.2'%3E%3Cpath d='M60 10c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M60 90c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M0 80c18-18 42-18 60 0c-18 18-42 18-60 0zM60 80c18-18 42-18 60 0c-18 18-42 18-60 0z'/%3E%3Ccircle cx='60' cy='80' r='4'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='120' cy='0' r='4'/%3E%3Ccircle cx='0' cy='160' r='4'/%3E%3Ccircle cx='120' cy='160' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  min-height:100vh}
+a{color:var(--brass)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{text-align:center;padding:64px 0 28px}
+.kicker{font:500 12px/1 Inter;letter-spacing:.32em;text-transform:uppercase;color:var(--brass)}
+h1{font:400 clamp(44px,8vw,88px)/1 "IM Fell English SC",Georgia,serif;margin:14px 0 6px;letter-spacing:.02em;
+  color:#f3e7cc;text-shadow:0 0 30px rgba(255,190,110,.18),0 2px 0 #000}
+.tag{font:italic 400 clamp(19px,2.4vw,24px)/1.4 "IM Fell English",Georgia,serif;color:var(--paper2);margin:0 auto;max-width:720px}
+.rule{display:flex;align-items:center;gap:14px;justify-content:center;margin:26px auto 0;color:var(--brass);max-width:420px}
+.rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brass2),transparent)}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0 8px}
+.explain div{background:linear-gradient(180deg,rgba(233,220,192,.06),rgba(233,220,192,.02));border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.explain b{display:block;font:400 21px/1.2 "IM Fell English SC",Georgia,serif;color:#f3e7cc;margin-bottom:6px}
+.explain p{margin:0;color:var(--paper2);font-size:15px}
+section{padding:40px 0}
+h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;text-align:center;margin:0 0 6px;color:#f3e7cc}
+.sub{text-align:center;color:var(--muted);margin:0 auto 24px;max-width:640px}
+.film{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 6px rgba(201,163,90,.06)}
+.film video{display:block;width:100%;height:auto}
+.film .soon{aspect-ratio:16/9;display:grid;place-items:center;color:var(--muted);font:italic 20px "IM Fell English",serif}
+/* the live table */
+.table{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:0;align-items:start;justify-items:center;margin-top:8px}
+.ph{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ph .who{font:400 20px/1 "IM Fell English SC",Georgia,serif;color:#f3e7cc}
+.ph .who small{display:block;font:12px/1.4 Inter;color:var(--muted);letter-spacing:.04em;margin-top:4px;text-align:center}
+.device{width:340px;height:700px;border-radius:44px;padding:12px;background:linear-gradient(145deg,#2a231d,#0e0b09);
+  box-shadow:0 0 0 1px #3d3227,0 24px 60px rgba(0,0,0,.65),inset 0 0 0 2px #000}
+.device iframe{width:100%;height:100%;border:0;border-radius:34px;background:#111;display:block}
+.spacer{width:18px}
+.tabs{display:none;gap:8px;justify-content:center;margin-bottom:14px}
+.tabs button{font:600 14px Inter;color:var(--paper2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tabs button.on{background:var(--brass);color:#1b140c;border-color:var(--brass)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:28px auto 0;max-width:860px;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.steps li{counter-increment:s;position:relative;padding-left:38px;color:var(--paper2);font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:1px solid var(--brass2);
+  color:var(--brass);font:400 15px/24px "IM Fell English SC",serif;text-align:center}
+.steps b{color:#f3e7cc;font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:26px}
+.btn{font:600 14px Inter;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:rgba(233,220,192,.05);color:var(--paper)}
+.btn:hover{border-color:var(--brass)}
+details.key{max-width:620px;margin:18px auto 0;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:rgba(0,0,0,.25)}
+details.key summary{cursor:pointer;color:var(--paper2)}
+details.key p{color:var(--muted);font-size:14px;margin:10px 0}
+details.key .row{display:flex;gap:8px}
+details.key input{flex:1;min-width:0;font:14px ui-monospace,monospace;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:#0b0908;color:var(--paper)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
+footer p{max-width:760px;margin:6px auto}
+@media (max-width:1100px){
+  .device{width:300px;height:640px}
+}
+@media (max-width:980px){
+  .explain{grid-template-columns:1fr}
+  .tabs{display:flex}
+  .table{display:block}
+  .spacer{display:none}
+  .ph{display:none}
+  .ph.on{display:flex}
+  .device{width:min(360px,100%);height:min(720px,calc(100vh - 140px));min-height:560px}
+  .ph .who{display:none}
+  .steps{grid-template-columns:1fr}
+}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 8px}
+.bar a{font:600 14px Inter;text-decoration:none}
+.bar h1{font:400 28px/1 "IM Fell English SC",Georgia,serif;margin:0;color:#f3e7cc}
+#play{padding-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap bar"><a href="./">‹ Betrayal GM</a><h1>Live demo</h1><span></span></div>
+<section class="wrap" id="play">
+  <div class="tabs" role="tablist">
+    <button class="on" data-p="gm">GM</button><button data-p="hero">Hero</button><button data-p="traitor">Traitor</button>
+  </div>
+  <div class="table">
+    <div class="ph on" data-p="gm"><div class="who">The GM<small>Runs the table, has read both books</small></div><div class="device"><iframe title="GM phone" src="app/?as=gm" ></iframe></div></div>
+    <div class="spacer"></div>
+    <div class="ph" data-p="hero"><div class="who">A hero<small>Reads the Heroes' book only</small></div><div class="device"><iframe title="Hero phone" src="app/?as=hero" ></iframe></div></div>
+    <div class="spacer"></div>
+    <div class="ph" data-p="traitor"><div class="who">The traitor<small>Reads the Traitor's book only</small></div><div class="device"><iframe title="Traitor phone" src="app/?as=traitor" ></iframe></div></div>
+  </div>
+  <div class="tools">
+    <button class="btn" id="reset">Reset the room</button>
+  </div>
+  <details class="key">
+    <summary>Your API key (optional): ask the referee anything</summary>
+    <p>Without a key, the referee answers the suggested questions with pre-written answers. With your own Anthropic API key, it answers any question about the sample haunt using Claude. The key is stored only in this browser and sent only to Anthropic; you pay for what you use.</p>
+    <div class="row"><input id="apikey" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"><button class="btn" id="savekey">Save</button><button class="btn" id="clearkey">Forget</button></div>
+    <p id="keystate"></p>
+  </details>
+</section>
+<footer class="wrap">
+  <p>Built by Austin Zheng for his own game group. The real app runs on his Mac: friends' phones join over home Wi-Fi, and the referee reads the official rulebook and both haunt books through Claude Code.</p>
+  <p>The sample haunt <i>The Tide Clock</i>, its cards and every referee answer were written for this demo; no official rulebook or haunt text is included. Character portraits and card art are from the published game. <i>Betrayal at House on the Hill</i> is a trademark of its owners; this is an unofficial, non-commercial fan project, not affiliated with or endorsed by them.</p>
+</footer>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  $$('.tabs button').forEach(b => b.onclick = () => {
+    $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $$('.ph').forEach(p => p.classList.toggle('on', p.dataset.p === b.dataset.p));
+  });
+  $('#reset').onclick = () => {
+    try { Object.keys(localStorage).filter(k => k.startsWith('demo.room') || k.startsWith('bgm.')).forEach(k => localStorage.removeItem(k)); } catch {}
+    $$('.device iframe').forEach(f => { f.src = f.getAttribute('src').split('#')[0]; });
+  };
+  const keyState = () => { let k = ''; try { k = localStorage.getItem('demo.apiKey') || ''; } catch {} $('#keystate').textContent = k ? 'A key is saved in this browser. The referee will answer any question.' : 'No key saved: pre-written answers only.'; };
+  $('#savekey').onclick = () => { const k = $('#apikey').value.trim(); if (!k) return; try { localStorage.setItem('demo.apiKey', k); } catch {} $('#apikey').value = ''; keyState(); };
+  $('#clearkey').onclick = () => { try { localStorage.removeItem('demo.apiKey'); } catch {} keyState(); };
+  keyState();
+})();
+</script>
+</body>
+</html>

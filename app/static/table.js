@@ -26,7 +26,7 @@ const GM_ZH = 'GM';  // D55 ②: the human host, never to be confused with the A
 // D55 ③ players change seats themselves: the 换座位 button in your own seat sheet (POST /api/table/seat).
 const SEAT_CHANGE_ZH = 'You can change seats later: tap your own portrait → “Change seat”.';
 let join = { step: 'role', role: null, character: null, seat: null, upgrade: false };
-const portrait = id => id ? `static/img/portraits/${id}.svg` : '';
+const portrait = id => id ? `static/img/portraits/${id}.png` : '';
 const imgTag = (id, cls = '') => id ? `<img class="${cls}" src="${portrait(id)}" alt="" onerror="this.style.visibility='hidden'">` : '';
 const charName = id => (charById[id] || {}).name || '';
 const seatLabel = n => { const s = C.seatOf(view, n); return `Seat ${n}${s && s.character ? ' · ' + C.shortName(charName(s.character)) : ''}`; };
@@ -284,7 +284,7 @@ function renderBoard(){
       <div class="nm">${s.dead ? '💀 ' : ''}${esc(C.shortName(charName(s.character)))}</div><div class="tr">${tr}</div><div class="cs">${cs}</div></button>`;
   });
   const lbl = Math.round(14 * Math.sqrt(P.s));
-  h += `<div class="decks" style="gap:${DECK_GAP}px">${C.DECKS.map(([k, nm]) => `<button class="deck" data-deck="${k}" style="width:${P.w}px;height:${P.h}px" aria-label="Look up ${nm} cards"><span class="stack" style="width:${P.cw}px;height:${P.ch}px"><img src="static/img/back_${k}.svg" alt=""></span><span class="lbl" style="font-size:${lbl}px">${nm}</span></button>`).join('')}</div>`;
+  h += `<div class="decks" style="gap:${DECK_GAP}px">${C.DECKS.map(([k, nm]) => `<button class="deck" data-deck="${k}" style="width:${P.w}px;height:${P.h}px" aria-label="Look up ${nm} cards"><span class="stack" style="width:${P.cw}px;height:${P.ch}px"><img src="static/img/back_${k}.png" alt=""></span><span class="lbl" style="font-size:${lbl}px">${nm}</span></button>`).join('')}</div>`;
   box.innerHTML = h;
   box.querySelectorAll('.seatb[data-seat]').forEach(b => b.onclick = () => openSeat(+b.dataset.seat));
   box.querySelectorAll('.deck').forEach(b => b.onclick = () => B.openCards(b.dataset.deck));

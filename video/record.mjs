@@ -35,8 +35,8 @@ await ph[ONLY].bringToFront();
 await T(2500);
 
 mark('seat');
-await Promise.all([ steps.seatGm(ph), (async () => { await T(500); await steps.seatPlayer(ph.hero, 'june_okafor', 3); })(),
-  (async () => { await T(1100); await steps.seatPlayer(ph.traitor, 'silas_crane', 6); })() ]);
+await Promise.all([ steps.seatGm(ph), (async () => { await T(500); await steps.seatPlayer(ph.hero, 'vivian_lopez', 3); })(),
+  (async () => { await T(1100); await steps.seatPlayer(ph.traitor, 'professor_longfellow', 6); })() ]);
 await T(1800);
 
 mark('haunt');
@@ -44,15 +44,18 @@ await steps.openBook(ph.hero, 'hero', true);
 await T(400);
 await steps.openBook(ph.traitor, 'traitor', false);
 await T(1500);
-await Promise.all([smooth(ph.hero, 380), smooth(ph.traitor, 420)]);
-await T(2200);
+await T(1200);
+await Promise.all([smooth(ph.hero, 300), smooth(ph.traitor, 330)]);
+await T(2600);
+await Promise.all([smooth(ph.hero, 640), smooth(ph.traitor, 700)]);
+await T(2600);
 mark('haunt_end');
 await Promise.all([steps.toTable(ph.hero), steps.toTable(ph.traitor)]);
 await T(900);
 
 mark('dice');
 await steps.roll(ph.hero, 4);
-await T(5200);
+await T(7000);
 for (const k in ph) await ph[k].mouse.click(W / 2, H * 0.6);   // "tap to close" the dice
 await T(700);
 
@@ -70,7 +73,7 @@ await T(600);
 
 mark('ruling');
 await steps.ask(ph.hero, 'table', 'pulled me');
-await T(9500);
+await T(13000);
 mark('ruling_end');
 for (const k in ph) await steps.closeVerdict(ph[k]);
 await steps.closeSheet(ph.hero);

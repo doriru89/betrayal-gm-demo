@@ -9,8 +9,8 @@ const KEY = 'demo.room', ACTIVE_MS = 120000, ASK_DELAY = 900, RULING_MS = 3800;
 const TRAITS = ['speed', 'might', 'sanity', 'knowledge'];
 const chars = Object.fromEntries(D.characters.map(c => [c.id, c]));
 const cardIds = new Set(D.cards.map(c => c.id));
-const NPC = { 'npc-2': { seat: 2, character: 'otto_brandt', cards: ['item-pocket-almanac'] },
-              'npc-5': { seat: 5, character: 'agnes_moor', cards: [] } };
+const NPC = { 'npc-2': { seat: 2, character: 'ox_bellows', cards: ['item-pocket-almanac'] },
+              'npc-5': { seat: 5, character: 'heather_granville', cards: [] } };
 
 const now = () => Date.now() / 1000;
 const start = id => Object.fromEntries(TRAITS.map(t => [t, chars[id][t].start_index]));
@@ -21,7 +21,7 @@ function fresh() {
 }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } }
 function save(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch {} }
-function game() { let g = load(); if (!g) { g = fresh(); save(g); } for (const c of Object.keys(NPC)) if (g.seats[c]) g.members[c] = now(); return g; }
+function game() { let g = load(); if (!g || Object.values(g.seats || {}).some(x => x.character && !chars[x.character])) { g = fresh(); save(g); }  /* a room saved by an older demo starts again */ for (const c of Object.keys(NPC)) if (g.seats[c]) g.members[c] = now(); return g; }
 window.DemoRoom = { reset() { try { Object.keys(localStorage).filter(k => k.startsWith('demo.room') || k.startsWith('bgm.')).forEach(k => localStorage.removeItem(k)); } catch {} } };
 
 class HttpError extends Error { constructor(status, detail) { super(detail); this.status = status; } }

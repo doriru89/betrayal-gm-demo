@@ -1,14 +1,14 @@
 {
  "seat": 2.522,
- "haunt": 7.345,
- "haunt_end": 16.376,
- "dice": 17.896,
- "traitor_card": 24.553,
- "traitor_ask": 28.506,
- "traitor_ask_end": 37.064,
- "ruling": 38.713,
- "ruling_end": 49.462,
- "search": 52.955,
- "peek": 58.613,
- "end": 63.539
+ "haunt": 7.329,
+ "haunt_end": 20.86,
+ "dice": 22.38,
+ "traitor_card": 30.818,
+ "traitor_ask": 34.766,
+ "traitor_ask_end": 43.3,
+ "ruling": 44.953,
+ "ruling_end": 59.216,
+ "search": 62.704,
+ "peek": 68.348,
+ "end": 73.27
 }

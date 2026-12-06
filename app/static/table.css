@@ -63,7 +63,7 @@ body.ontable .fab,body.onjoin .fab{display:none}
     repeating-linear-gradient(104deg,rgba(40,20,8,.25) 0 3px,transparent 3px 23px),
     linear-gradient(100deg,#5b3720,#6d4426 30%,#4f2f1a 55%,#68412a 80%,#523119);
   box-shadow:0 10px 28px rgba(0,0,0,.7),0 2px 0 rgba(255,220,170,.12) inset,0 -3px 6px rgba(0,0,0,.5) inset}
-.board .felt{position:absolute;border-radius:50%;background:#241c16 url(img/table_bg.svg) center/cover no-repeat;
+.board .felt{position:absolute;border-radius:50%;background:#241c16 url(img/table_bg.jpg) center/cover no-repeat;
   box-shadow:inset 0 0 36px rgba(0,0,0,.8),0 0 0 2px #2a1709,0 0 0 3px rgba(255,210,150,.18)}
 .board .felt::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(21,17,14,0) 0,rgba(21,17,14,.35) 80%)}
 .board .wedge{fill:transparent;stroke:rgba(234,223,205,.14);stroke-width:1}
