@@ -42,8 +42,11 @@ h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0
 .watch{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:26px;align-items:start}
 .film{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.65);position:sticky;top:16px}
 .film video{display:block;width:100%;height:auto}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(20,16,17,.6);cursor:pointer;transition:border-color .2s,background .2s}
+.reel{position:relative;overflow:hidden;height:420px;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;transition:transform .7s cubic-bezier(.22,1,.36,1);will-change:transform}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(20,16,17,.6);cursor:pointer;transition:border-color .4s,background .4s,opacity .5s,transform .5s;opacity:.12;transform:scale(.96)}
+.step.near{opacity:.5}
+.step.on{opacity:1;transform:none}
 .step:hover{border-color:rgba(232,224,210,.3)}
 .step.on{border-color:var(--blood);background:rgba(125,23,18,.16)}
 .step .hd{display:flex;align-items:baseline;gap:10px}
@@ -58,11 +61,19 @@ h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0
 .mid{text-align:center;margin-top:30px}
 footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
 footer p{max-width:760px;margin:6px auto}
-@media (max-width:960px){ .watch{grid-template-columns:1fr} .film{position:static} .step:not(.on) .tech{display:block} }
-@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+@media (max-width:960px){ .watch{grid-template-columns:1fr} .film{position:static} }
+.fog{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fog i{position:absolute;left:-30%;width:160%;height:55%;bottom:-12%;filter:blur(38px);opacity:.16;
+  background:radial-gradient(40% 60% at 20% 60%,#9aa3a8,transparent 70%),radial-gradient(35% 50% at 60% 70%,#7f878c,transparent 70%),radial-gradient(30% 45% at 90% 55%,#a9b0b3,transparent 70%);
+  animation:drift 70s ease-in-out infinite alternate}
+.fog i+i{bottom:auto;top:-18%;height:40%;opacity:.07;animation-duration:95s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+header,section,footer{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} .fog i{animation:none} }
 </style>
 </head>
 <body>
+<div class="fog" aria-hidden="true"><i></i><i></i></div>
 <header class="wrap">
   <div class="kicker">A table referee for game night</div>
   <h1>Betrayal GM</h1>
@@ -79,7 +90,7 @@ footer p{max-width:760px;margin:6px auto}
   <p class="sub">Three phones at one table, recorded. Tap a step to jump to it.</p>
   <div class="watch">
     <div class="film"><video id="vid" controls playsinline preload="metadata" poster="media/poster.jpg" src="media/betrayal-gm-demo.mp4"></video></div>
-    <ol class="steps" id="steps"></ol>
+    <div class="reel" id="reel"><ol class="steps" id="steps"></ol></div>
   </div>
   <div class="mid"><a class="btn main" href="play.html">▶ Try the live demo: three phones, one room</a></div>
 </section>
@@ -95,7 +106,16 @@ footer p{max-width:760px;margin:6px auto}
   const ol = document.getElementById('steps'), v = document.getElementById('vid');
   ol.innerHTML = STEPS.map((s, i) => `<li class="step" data-i="${i}"><div class="hd"><span class="n">${i + 1}</span><b>${s.title}</b><span class="who">${s.who.map(w => `<i style="color:${C[w]}" title="${w}"></i>`).join('')}</span></div><p>${s.what}</p><div class="tech">${s.tech}</div></li>`).join('');
   const items = [...ol.children];
-  const mark = () => { const t = v.currentTime; let k = 0; STEPS.forEach((s, i) => { if (t >= s.t - 0.05) k = i; }); items.forEach((el, i) => el.classList.toggle('on', i === k)); };
+  // three steps in view: the one playing, centred, with the previous and the next one either side
+  const reel = document.getElementById('reel'), film = document.querySelector('.film');
+  let cur = -1;
+  const centre = () => { const el = items[cur]; if (!el) return; ol.style.transform = `translateY(${Math.round(reel.clientHeight / 2 - el.offsetTop - el.offsetHeight / 2)}px)`; };
+  const mark = () => { const t = v.currentTime; let k = 0; STEPS.forEach((s, i) => { if (t >= s.t - 0.05) k = i; });
+    if (k === cur) return; cur = k;
+    items.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('near', Math.abs(i - k) === 1); });
+    requestAnimationFrame(centre); };
+  const fit = () => { reel.style.height = (innerWidth > 960 ? Math.max(380, film.offsetHeight) : 400) + 'px'; centre(); };
+  new ResizeObserver(fit).observe(film); addEventListener('resize', fit);
   items.forEach(el => el.onclick = () => { v.currentTime = STEPS[+el.dataset.i].t; v.play().catch(() => {}); mark(); });
   v.addEventListener('timeupdate', mark); mark();
 })();
