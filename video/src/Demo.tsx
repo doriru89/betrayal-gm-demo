@@ -118,37 +118,11 @@ export const Demo: React.FC = () => {
   const fadeOut = interpolate(f, [TOTAL - 20, TOTAL - 1], [1, 0], { extrapolateLeft: 'clamp' });
   return (
     <AbsoluteFill style={{ background: C.ink, backgroundImage: `radial-gradient(900px 600px at 70% 0%, rgba(201,163,90,.12), transparent 60%), radial-gradient(900px 700px at 20% 110%, rgba(142,43,35,.18), transparent 60%), ${DAMASK}`, opacity: fadeIn * fadeOut }}>
-      {/* left column: the game, the app, the step */}
-      <div style={{ position: 'absolute', left: 70, top: 92, width: 470 }}>
-        <div style={{ fontFamily: INTER, fontSize: 14, letterSpacing: '.3em', textTransform: 'uppercase', color: C.brass }}>A table referee for game night</div>
-        <div style={{ fontFamily: FELL, fontSize: 70, color: '#f3e7cc', lineHeight: 1, whiteSpace: 'nowrap', marginTop: 14, textShadow: '0 0 30px rgba(255,190,110,.18)' }}>Betrayal GM</div>
-        <div style={{ fontFamily: FELL_I, fontStyle: 'italic', fontSize: 25, lineHeight: 1.4, color: C.paper2, marginTop: 18 }}>
-          In <i>Betrayal at House on the Hill</i>, one friend turns traitor halfway through, and each side plays from a secret book.
-        </div>
-        <div style={{ fontFamily: INTER, fontSize: 19, lineHeight: 1.5, color: C.paper, marginTop: 16 }}>
-          Betrayal GM gives the table one AI referee that has read both books, and gives each phone only its own side.
-        </div>
-        <div style={{ height: 1, background: 'linear-gradient(90deg, #8d6d34, transparent)', margin: '34px 0 30px' }} />
-        {s && (
-          <div style={{ opacity: capIn, transform: `translateY(${(1 - capIn) * 14}px)` }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{ width: 52, height: 52, borderRadius: '50%', border: `1.5px solid ${C.brass}`, color: C.brass, fontFamily: FELL, fontSize: 28, display: 'grid', placeItems: 'center' }}>{s.n}</div>
-              <div style={{ fontFamily: FELL, fontSize: 40, color: '#f3e7cc', lineHeight: 1.05 }}>{s.title}</div>
-            </div>
-            <Sub s={s} t={t} />
-          </div>
-        )}
-        {!s && i < 0 && (
-          <div style={{ fontFamily: INTER, fontSize: 19, color: C.muted, opacity: interpolate(f, [10, 30], [0, 1], { extrapolateRight: 'clamp' }) }}>Three phones at one table: the GM, a hero and the traitor.</div>
-        )}
-      </div>
       {/* the three phones */}
-      <div style={{ position: 'absolute', right: 56, top: 22, display: 'flex', gap: GAP }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 20, display: 'flex', justifyContent: 'center', gap: GAP }}>
         {PHONES.map(p => <Phone key={p.k} k={p.k} lit={litOf(p.k)} label={p.label} sub={p.sub} tag={s && s.tags ? s.tags[p.k] : undefined} tagOn={s ? interpolate(t, [(s.tagAt || 0) * len(s), (s.tagAt || 0) * len(s) + 9], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0} />)}
       </div>
-      <div style={{ position: 'absolute', left: 70, bottom: 46, width: 470, fontFamily: INTER, fontSize: 13, color: C.muted, lineHeight: 1.5 }}>
-        Sample haunt and cards written for this demo; no official game material.
-      </div>
+
     </AbsoluteFill>
   );
 };
