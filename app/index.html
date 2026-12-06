@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141017">
-<title>山屋惊魂 · 裁判</title>
+<title>Betrayal at House on the Hill · Referee</title>
 <style>
 :root{
   --bg:#141017; --bg2:#1d1722; --card:#231b29; --card2:#2b2232; --line:#3a2f42;
@@ -216,10 +216,10 @@ h1,h2,h3{letter-spacing:0}
 /* ---------- courtroom dialogue style (original) ---------- */
 .court .q,.court .a{position:relative;margin-top:20px;border-radius:6px;max-width:100%}
 .court .a{align-self:stretch;background:linear-gradient(180deg,#1d2b4f,#101a35);border:3px solid #ece6d6;box-shadow:0 0 0 2px #0b1226,0 6px 18px rgba(0,0,0,.45);color:#f4f1ea}
-.court .a::before{content:"裁判";position:absolute;top:-15px;left:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#101a35;font-weight:800;font-size:13px;letter-spacing:.1em}
+.court .a::before{content:"Referee";position:absolute;top:-15px;left:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#101a35;font-weight:800;font-size:13px;letter-spacing:.1em}
 .court .q{align-self:flex-end;background:linear-gradient(180deg,#4a1f24,#2c1215);border:3px solid #ece6d6;box-shadow:0 0 0 2px #1a0a0c;color:#f4f1ea}
-.court .q::before{content:"你";position:absolute;top:-15px;right:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#2c1215;font-weight:800;font-size:13px}
-.court .q.tq::before{content:"提请全桌裁决"}
+.court .q::before{content:"You";position:absolute;top:-15px;right:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#2c1215;font-weight:800;font-size:13px}
+.court .q.tq::before{content:"Table ruling request"}
 .court .a .tag{background:rgba(255,255,255,.12);color:#f4f1ea;border-color:rgba(255,255,255,.3)}
 .court .a strong{color:#ffd76a}
 .court .loading{color:#ece6d6;font-style:normal;font-weight:700}
@@ -253,7 +253,7 @@ h1,h2,h3{letter-spacing:0}
 .verdict .gavel{flex:0 0 auto;width:72px;height:72px;margin-bottom:-6px;animation:bang .5s .15s both}
 @keyframes bang{0%{transform:rotate(-50deg)}60%{transform:rotate(12deg)}100%{transform:rotate(0)}}
 .verdict .box{width:100%;max-width:560px;margin-top:22px;padding:18px 16px 14px;position:relative;border-radius:6px;background:linear-gradient(180deg,#1d2b4f,#101a35);border:3px solid #ece6d6;box-shadow:0 0 0 2px #0b1226;color:#f4f1ea;opacity:0;animation:fadein .3s .7s forwards}
-.verdict .box::before{content:"裁判";position:absolute;top:-15px;left:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#101a35;font-weight:800;font-size:13px}
+.verdict .box::before{content:"Referee";position:absolute;top:-15px;left:10px;padding:0 14px;height:22px;line-height:22px;border-radius:5px 5px 0 0;background:#ece6d6;color:#101a35;font-weight:800;font-size:13px}
 .verdict .vq{font-size:13px;color:#c9c3b3;margin-bottom:6px}
 .verdict .vv{font-size:24px;font-weight:900;color:#ffd76a}
 .verdict .vt{white-space:pre-wrap;margin-top:6px;line-height:1.7}
@@ -297,35 +297,35 @@ body{background:var(--bg)}
 <main id="home" class="wrap">
   <div class="brand">
     <div class="flame" aria-hidden="true"></div>
-    <h1>山屋惊魂 · 裁判</h1>
-    <p>Betrayal at House on the Hill · 第二版</p>
+    <h1>Betrayal · Referee</h1>
+    <p>Betrayal at House on the Hill · 2nd edition</p>
   </div>
   <div class="gamebar" id="gamebar"></div>
-  <button class="ghostlink" id="askNoHaunt">还没作祟？直接问裁判 →</button>
-  <button class="cardsbtn" id="openCards">查卡牌 · 事件 / 物品 / 预兆</button>
+  <button class="ghostlink" id="askNoHaunt">No haunt yet? Ask the referee →</button>
+  <button class="cardsbtn" id="openCards">Cards · Event / Item / Omen</button>
 </main>
 
 <!-- BOOK PICKER (D60 看剧本): table.js mounts it in the 看剧本 sheet with BGM.mountBooks(); parked here otherwise -->
 <div id="bookHold" class="hidden"><div id="bookPanel">
   <div class="panel">
     <div class="seg" id="edSeg" role="tablist" style="margin-bottom:14px">
-      <button data-dlc="0" class="on" role="tab">第二版 基础</button>
-      <button data-dlc="1" role="tab">含寡妇步道</button>
+      <button data-dlc="0" class="on" role="tab">2nd ed. base</button>
+      <button data-dlc="1" role="tab">+ Widow's Walk</button>
     </div>
-    <p class="label" id="numLabel">作祟编号（1–50）</p>
+    <p class="label" id="numLabel">Haunt number (1–50)</p>
     <div class="numrow">
-      <button class="stepper" id="dec" aria-label="减一">−</button>
-      <input id="num" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="50" placeholder="—" aria-label="作祟编号">
-      <button class="stepper" id="inc" aria-label="加一">+</button>
+      <button class="stepper" id="dec" aria-label="Minus one">−</button>
+      <input id="num" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="50" placeholder="—" aria-label="Haunt number">
+      <button class="stepper" id="inc" aria-label="Plus one">+</button>
     </div>
     <div class="preview" id="preview"></div>
     <div class="seg" id="sideSeg" role="tablist">
-      <button data-side="hero" class="on" role="tab">英雄</button>
-      <button data-side="traitor" role="tab">叛徒</button>
+      <button data-side="hero" class="on" role="tab">Heroes</button>
+      <button data-side="traitor" role="tab">Traitor</button>
     </div>
-    <button class="primary" id="open">打开剧本</button>
+    <button class="primary" id="open">Open the book</button>
   </div>
-  <p class="hint" id="bookHint">作祟揭示后，按作祟表查到编号再打开。<br>英雄只看英雄书，叛徒只看叛徒书。</p>
+  <p class="hint" id="bookHint">Once the haunt is revealed, look up its number on the haunt chart and open it.<br>Heroes read only the Heroes' book; the traitor reads only the Traitor's book.</p>
 </div></div>
 
 <!-- JOIN (role → character → seat) and TABLE (D60); rendered by table.js -->
@@ -335,53 +335,53 @@ body{background:var(--bg)}
 <!-- CARDS -->
 <main id="cards" class="wrap hidden">
   <div class="topbar">
-    <button class="back" id="cardsBack" aria-label="返回">‹ 返回</button>
-    <label class="toggle"><input type="checkbox" id="cardsEn"><span class="sw"></span>显示英文</label>
+    <button class="back" id="cardsBack" aria-label="Back">‹ Back</button>
+    <label class="toggle" style="display:none"><input type="checkbox" id="cardsEn"><span class="sw"></span>Show English</label>
   </div>
-  <input id="cardQ" class="cardq" type="search" placeholder="搜全部卡牌：中文 / 英文 / 拼音首字母，如 匕首 / dagger / bs" autocomplete="off" enterkeyhint="search">
+  <input id="cardQ" class="cardq" type="search" placeholder="Search all cards: name or initials" autocomplete="off" enterkeyhint="search">
   <div class="cchips" id="cardSeg" role="tablist">
-    <button data-ct="all" class="on" role="tab">全部</button>
-    <button data-ct="event" role="tab">事件</button>
-    <button data-ct="item" role="tab">物品</button>
-    <button data-ct="omen" role="tab">预兆</button>
+    <button data-ct="all" class="on" role="tab">All</button>
+    <button data-ct="event" role="tab">Event</button>
+    <button data-ct="item" role="tab">Item</button>
+    <button data-ct="omen" role="tab">Omen</button>
   </div>
   <p class="cardcount" id="cardCount"></p>
   <div id="cardList"></div>
-  <nav class="azbar hidden" id="cardAZ" aria-label="按拼音首字母跳转"><div class="azcol" id="cardAZcol"></div></nav>
+  <nav class="azbar hidden" id="cardAZ" aria-label="Jump by first letter"><div class="azcol" id="cardAZcol"></div></nav>
   <div class="azbubble" id="cardAZbub" aria-hidden="true"></div>
 </main>
 
 <!-- HAUNT -->
 <main id="haunt" class="wrap hidden">
   <div class="topbar">
-    <button class="back" id="back" aria-label="返回">‹ 返回</button>
-    <label class="toggle"><input type="checkbox" id="showen"><span class="sw"></span>显示英文对照</label>
+    <button class="back" id="back" aria-label="Back">‹ Back</button>
+    <label class="toggle" style="display:none"><input type="checkbox" id="showen"><span class="sw"></span>Show English</label>
     <span class="badge" id="badge"></span>
   </div>
   <div id="hbody"></div>
 </main>
 
-<button class="fab" id="fab">问裁判</button>
+<button class="fab" id="fab">Ask the referee</button>
 
 <div class="scrim" id="scrim"></div>
 <div class="verdict hidden" id="verdict" role="dialog" aria-live="assertive"></div>
 <div class="toast hidden" id="toast"></div>
-<section class="sheet" id="sheet" aria-label="问裁判">
+<section class="sheet" id="sheet" aria-label="Ask the referee">
   <div class="grab"></div>
   <div class="shead">
-    <h3>问裁判</h3>
-    <button class="chip" id="chip"><span class="dot"></span><span id="chiptext">不带剧本</span></button>
-    <button class="chip totable hidden" id="sToTable" type="button">回牌桌</button>
-    <button class="close" id="close" aria-label="关闭">×</button>
+    <h3>Referee</h3>
+    <button class="chip" id="chip"><span class="dot"></span><span id="chiptext">No book</span></button>
+    <button class="chip totable hidden" id="sToTable" type="button">Table</button>
+    <button class="close" id="close" aria-label="Close">×</button>
   </div>
   <div class="seg hidden" id="modeSeg" role="tablist">
-    <button data-mode="private" class="on" role="tab">私下问</button>
-    <button data-mode="table" role="tab">全桌裁决</button>
+    <button data-mode="private" class="on" role="tab">Ask privately</button>
+    <button data-mode="table" role="tab">Table ruling</button>
   </div>
   <div class="msgs court" id="msgs"></div>
   <form class="composer" id="composer">
-    <textarea id="q" rows="1" placeholder="比如：怪物晕眩后还能挡路吗？" enterkeyhint="send"></textarea>
-    <button class="send" id="send" type="submit">发送</button>
+    <textarea id="q" rows="1" placeholder="e.g. Does a stunned monster still block?" enterkeyhint="send"></textarea>
+    <button class="send" id="send" type="submit">Send</button>
   </form>
 </section>
 
@@ -399,12 +399,12 @@ const store = {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let dlc = !!store.get('dlc');   // false = 第二版基础版 only (1–50)
 const maxN = () => dlc ? 101 : 50;
-const EXP_MSG = '这个编号不存在（基础版 1–50，寡妇步道 51–100，额外剧本 101）。';
-const NO_DLC_MSG = '这是寡妇步道扩展的剧本。你们现在选的是「第二版 基础」，基础版作祟编号只有 1–50。用扩展的话，回首页切到「含寡妇步道」。';
+const EXP_MSG = 'No such haunt number (base game 1–50, Widow\'s Walk 51–100, extra haunt 101).';
+const NO_DLC_MSG = 'This haunt is from the Widow\'s Walk expansion. You have “2nd ed. base” selected, which only has haunts 1–50. To use the expansion, go back to the home page and switch to “+ Widow\'s Walk”.';
 function setDlc(v){
   dlc = !!v; store.set('dlc', dlc);
   document.querySelectorAll('#edSeg button').forEach(b => b.classList.toggle('on', (b.dataset.dlc === '1') === dlc));
-  $('#numLabel').textContent = `作祟编号（1–${maxN()}）`;
+  $('#numLabel').textContent = `Haunt number (1–${maxN()})`;
   numEl.max = maxN();
   if (clamp(numEl.value) && parseInt(numEl.value,10) > maxN()) numEl.value = maxN();
   renderPreview();
@@ -427,16 +427,16 @@ function clamp(n){ n = parseInt(n,10); return isNaN(n) ? null : Math.min(maxN(),
 function favorHtml(t){
   if (!t || !t.favor) return '';
   const cls = t.unbalanced ? 'bad' : (t.favor.includes('英雄') ? 'h' : t.favor.includes('叛徒') ? 't' : 'eq');
-  const rec = t.record ? `<div class="en" style="margin-top:4px">你们的战绩：${t.record.other ? '有人胜出 ' + t.record.other + ' 局' : '英雄 ' + t.record.hero + ' 胜 · 叛徒 ' + t.record.traitor + ' 胜'}</div>` : '';
-  return `<div class="favor ${cls}">6人局：${esc(t.favor)}${t.split ? '（评审有分歧）' : ''}${t.by === '实战' ? '（按你们实战改判）' : t.by === '评审+实战' ? '（评审和你们实战一致）' : ''}${t.unbalanced ? ' · 不平衡，建议不玩' : ''}</div>${rec}`;
+  const rec = t.record ? `<div class="en" style="margin-top:4px">Your record: ${t.record.other ? 'someone won ' + t.record.other + ' times' : 'heroes ' + t.record.hero + ' wins · traitor ' + t.record.traitor + ' wins'}</div>` : '';
+  return `<div class="favor ${cls}">6 players: ${esc(t.favor)}${t.split ? ' (reviewers disagree)' : ''}${t.by === '实战' ? ' (revised from your games)' : t.by === '评审+实战' ? ' (reviewers and your games agree)' : ''}${t.unbalanced ? ' · unbalanced, better skip it' : ''}</div>${rec}`;
 }
 function renderPreview(){
   const n = clamp(numEl.value), p = $('#preview');
   if (!n){ p.innerHTML = ''; return; }
   const t = titles[n];
-  const ww = n > 50 ? '<div class="en">寡妇步道扩展</div>' : '';
+  const ww = n > 50 ? '<div class="en">Widow\'s Walk expansion</div>' : '';
   if (t && t.available) p.innerHTML = `<div class="zh">${esc(t.title_zh)}</div><div class="en">${esc(t.title_en)}</div>${ww}${favorHtml(t)}`;
-  else if (t) p.innerHTML = `<div class="en">${esc(t.title_en)}</div><div class="warn">中文译本整理中…</div>`;
+  else if (t) p.innerHTML = `<div class="en">${esc(t.title_en)}</div><div class="warn">Text in preparation…</div>`;
   else p.innerHTML = '';
 }
 function setSide(s){
@@ -452,7 +452,7 @@ document.querySelectorAll('#sideSeg button').forEach(b => b.onclick = () => {
   if (lockedSide && b.dataset.side !== lockedSide){ toast(SIDE_LOCK_MSG); return; }
   if (b.dataset.side === 'traitor' && gmBooks()){ setSide('traitor'); return; }  // D59 ①: asked when the book opens, every time
   if (b.dataset.side === 'traitor' && side !== 'traitor'){
-    confirmBox('确认你是叛徒？', '英雄请勿查看', () => { traitorOK = true; setSide('traitor'); });
+    confirmBox('Are you the traitor?', 'Heroes, look away', () => { traitorOK = true; setSide('traitor'); });
   } else setSide(b.dataset.side);
 });
 $('#open').onclick = () => {
@@ -463,7 +463,7 @@ $('#open').onclick = () => {
   if (gameCode && gameState){
     if (!gameState.haunt){ gameSettings({haunt:n, dlc}); go(); return; }
     if (gameState.haunt !== n){
-      choiceBox(`本局剧本是 #${gameState.haunt}`, `要把全桌改成 #${n} 吗？（所有人的手机都会切换）`, `改成 #${n}`, '取消',
+      choiceBox(`This game's haunt is #${gameState.haunt}`, `Switch the whole table to #${n}? (Every phone will switch.)`, `Switch to #${n}`, 'Cancel',
         () => { gameSettings({haunt:n, dlc}); go(); });
       return;
     }
@@ -475,7 +475,7 @@ $('#askNoHaunt').onclick = () => { askCtx = {haunt:null, side:'none', sure:true}
 function confirmBox(title, msg, onYes, onNo){
   const m = document.createElement('div');
   m.className = 'modal tconfirm';  // lockSide closes it once the server has answered this phone's side
-  m.innerHTML = `<div class="box"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="no">取消</button><button class="yes">我是叛徒</button></div></div>`;
+  m.innerHTML = `<div class="box"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row"><button class="no">Cancel</button><button class="yes">I'm the traitor</button></div></div>`;
   m.querySelector('.no').onclick = () => { m.remove(); onNo && onNo(); };
   m.querySelector('.yes').onclick = () => { m.remove(); onYes(); };
   m.onclick = e => { if (e.target === m){ m.remove(); onNo && onNo(); } };
@@ -497,12 +497,12 @@ async function showHaunt(n, s){
   askCtx = {haunt:n, side:s, sure:true};
   showMain('haunt');
   const badge = $('#badge');
-  badge.className = 'badge ' + s; badge.textContent = s === 'hero' ? '英雄方' : '叛徒方';
+  badge.className = 'badge ' + s; badge.textContent = s === 'hero' ? 'Heroes' : 'Traitor';
   const body = $('#hbody');
-  body.innerHTML = '<div class="missing"><p>翻开剧本中…</p></div>';
+  body.innerHTML = '<div class="missing"><p>Opening the book…</p></div>';
   window.scrollTo(0,0);
   if (n > 50 && !dlc){
-    body.innerHTML = `<div class="hhead"><div class="hnum">作祟 #${n}</div></div><div class="missing"><div class="big">#${n}</div><p>${esc(NO_DLC_MSG)}</p></div>`;
+    body.innerHTML = `<div class="hhead"><div class="hnum">Haunt #${n}</div></div><div class="missing"><div class="big">#${n}</div><p>${esc(NO_DLC_MSG)}</p></div>`;
     return;
   }
   let data = null, missing = null;
@@ -514,16 +514,16 @@ async function showHaunt(n, s){
   if (!data){
     const t = titles[n] || {};
     let msg = EXP_MSG;
-    if (missing && missing.reason === 'not_translated') msg = '这个剧本的中文对照还在整理中，请先对照你的中文本子，有争议可以直接问裁判（裁判已读过英文原文）。';
-    if (missing && missing.reason === 'network') msg = '连不上裁判的电脑，请确认手机和 Mac 在同一个 Wi-Fi。';
-    body.innerHTML = `<div class="hhead"><div class="hnum">作祟 #${n}</div>${t.title_en ? `<div class="en">${esc(t.title_en)}</div>` : ''}</div>
+    if (missing && missing.reason === 'not_translated') msg = 'This haunt\'s text is still being prepared. Use your printed book for now; if there\'s a dispute, ask the referee (it has read the official English).';
+    if (missing && missing.reason === 'network') msg = 'Can\'t reach the referee\'s computer. Make sure your phone and the Mac are on the same Wi-Fi.';
+    body.innerHTML = `<div class="hhead"><div class="hnum">Haunt #${n}</div>${t.title_en ? `<div class="en">${esc(t.title_en)}</div>` : ''}</div>
       <div class="missing"><div class="big">#${n}</div><p>${esc(msg)}</p></div>`;
     return;
   }
   const book = s === 'hero' ? data.sos : data.tt;
-  let h = `<div class="hhead"><div class="hnum">作祟 #${n} · ${s === 'hero' ? '英雄书' : '叛徒书'}</div>
+  let h = `<div class="hhead"><div class="hnum">Haunt #${n} · ${s === 'hero' ? 'Heroes\' book' : 'Traitor\'s book'}</div>
     <h1>${esc(data.title_zh || data.title_en)}</h1><div class="en">${esc(data.title_en)}</div>
-    ${data.page_count ? `<button class="pagesbtn" id="pagesBtn" type="button">看原版页面（英文）</button><div id="pages" class="pages hidden"></div>` : ''}
+    ${data.page_count ? `<button class="pagesbtn" id="pagesBtn" type="button">View the original pages</button><div id="pages" class="pages hidden"></div>` : ''}
     </div>`;
   if (book && book.intro_zh) h += `<div class="intro">${esc(book.intro_zh)}</div>`;
   for (const sec of (book && book.sections) || []){
@@ -533,7 +533,7 @@ async function showHaunt(n, s){
       // differs_zh: this rule overrides a usual rule — highlighted where it stands, in the book's own order
       // ruling_notes: referee rulings that narrow/override this sentence (D49) — 「⚖ 裁判」, distinct from ⚠
       const rn = (p.ruling_notes || []).filter(x => x && x.text_zh);
-      h += `<div class="para${isMonster ? ' monster' : ''}${p.differs_zh ? ' differs' : ''}${rn.length && !p.differs_zh ? ' ruled' : ''}"><div class="zh">${esc(p.zh)}</div>${p.differs_zh ? `<div class="diffnote"><b>⚠ 和平常规则不一样</b>${esc(p.differs_zh)}</div>` : ''}${rn.map(x => `<div class="rulenote"><b>⚖ 裁判${x.ai ? ' <span class="aitag">AI 判断</span>' : ''}</b>${esc(x.text_zh)}</div>`).join('')}${p.en ? `<div class="en">${esc(p.en)}</div>` : ''}</div>`;
+      h += `<div class="para${isMonster ? ' monster' : ''}${p.differs_zh ? ' differs' : ''}${rn.length && !p.differs_zh ? ' ruled' : ''}"><div class="zh">${esc(p.zh)}</div>${p.differs_zh ? `<div class="diffnote"><b>⚠ Differs from the usual rules</b>${esc(p.differs_zh)}</div>` : ''}${rn.map(x => `<div class="rulenote"><b>⚖ Referee${x.ai ? ' <span class="aitag">AI call</span>' : ''}</b>${esc(x.text_zh)}</div>`).join('')}${p.en ? `<div class="en">${esc(p.en)}</div>` : ''}</div>`;
     }
     h += `</section>`;
   }
@@ -541,10 +541,10 @@ async function showHaunt(n, s){
   const pb = $('#pagesBtn');
   if (pb) pb.onclick = () => {
     const box = $('#pages'), open = box.classList.toggle('hidden') === false;
-    pb.textContent = open ? '收起原版页面' : '看原版页面（英文）';
+    pb.textContent = open ? 'Hide the original pages' : 'View the original pages';
     if (open && !box.childElementCount)
       for (let k = 1; k <= data.page_count; k++){
-        const img = new Image(); img.loading = 'lazy'; img.alt = `原版第 ${k} 页`;
+        const img = new Image(); img.loading = 'lazy'; img.alt = `Original page ${k}`;
         img.src = `/api/haunt/${n}/${s}/page/${k}`; box.appendChild(img);
       }
   };
@@ -576,7 +576,7 @@ let traitorOK = false;
 // pick from every View (View.me.side, present only on that helper's phone) and calls BGM.lockSide; everybody else
 // gets null. From then on the shell opens only that book and asks the referee only for that side. Client only.
 let lockedSide = null;
-const SIDE_LOCK_MSG = '选了边的协助者只看自己这一方的书';
+const SIDE_LOCK_MSG = 'A helper who has picked a side reads only that side\'s book';
 function lockSide(s){
   const was = lockedSide;
   lockedSide = s === 'hero' || s === 'traitor' ? s : null;
@@ -602,13 +602,13 @@ function gmBooks(){ const tv = window.BGMTable && window.BGMTable.view(); return
 let gmPass = null;      // the one traitor-book URL the GM just said yes to; used up by that open
 let routeWait = false;  // a traitor-book URL reached before the table View loaded (a reload): decide once it has
 function gmTraitorBox(onYes, onNo){
-  choiceBox('确定要看叛徒书？', '别让英雄看到屏幕。', '看叛徒书', '取消', onYes, onNo || (() => { location.hash = '#/table'; }));
+  choiceBox('Open the Traitor\'s book?', 'Don\'t let the heroes see your screen.', 'Open it', 'Cancel', onYes, onNo || (() => { location.hash = '#/table'; }));
 }
 function renderBookHint(){
   const el = $('#bookHint'); if (!el) return;
-  el.innerHTML = gmBooks() ? '你是主持人（GM）：两本书都能看。<br>每次打开叛徒书前都会再问一次，别让英雄看到屏幕。'
-    : lockedSide ? '你是选好边的协助者：只能看自己这一方的书。'
-    : '作祟揭示后，按作祟表查到编号再打开。<br>英雄只看英雄书，叛徒只看叛徒书。';
+  el.innerHTML = gmBooks() ? 'You are the GM: you can read both books.<br>You\'ll be asked again each time you open the Traitor\'s book. Don\'t let the heroes see your screen.'
+    : lockedSide ? 'You are a helper with a side: you can read only your side\'s book.'
+    : 'Once the haunt is revealed, look up its number on the haunt chart and open it.<br>Heroes read only the Heroes\' book; the traitor reads only the Traitor\'s book.';
 }
 // In the one game, 返回 from a book or the card list goes to the table, or to the role pick if this phone hasn't
 // joined yet (D59 ③: the home page is only for 「开始新的一局」 when no game runs).
@@ -620,7 +620,7 @@ function route(){
     // who this phone is isn't known yet: don't ask a 主持人（GM） 「确认你是叛徒？」, wait for the View (onTable)
     routeWait = true; current = null; document.body.classList.remove('onhome'); showMain('haunt');
     $('#badge').className = 'badge'; $('#badge').textContent = '';
-    $('#hbody').innerHTML = '<div class="missing"><p>连接牌桌中…</p></div>';
+    $('#hbody').innerHTML = '<div class="missing"><p>Connecting to the table…</p></div>';
     renderChip(); renderToTable(); return;
   }
   routeWait = false;
@@ -628,7 +628,7 @@ function route(){
     if (gmPass !== location.hash){
       current = null; document.body.classList.remove('onhome'); showMain('haunt');
       $('#badge').className = 'badge'; $('#badge').textContent = '';
-      $('#hbody').innerHTML = '<div class="missing"><p>叛徒书：确认后才打开</p></div>';
+      $('#hbody').innerHTML = '<div class="missing"><p>Traitor\'s book: opens after you confirm</p></div>';
       renderChip(); renderToTable();
       const want = location.hash;
       gmTraitorBox(() => { if (location.hash !== want) return; gmPass = want; route(); });
@@ -639,7 +639,7 @@ function route(){
   }
   if (m && m[2] === 'traitor' && !traitorOK){
     showHome();
-    confirmBox('确认你是叛徒？', '英雄请勿查看', () => { traitorOK = true; route(); }, () => { location.hash = ''; });
+    confirmBox('Are you the traitor?', 'Heroes, look away', () => { traitorOK = true; route(); }, () => { location.hash = ''; });
     renderChip();
     return;
   }
@@ -659,7 +659,7 @@ function route(){
 // 「最近查过」 on top (this phone only, localStorage via store, which never throws). Each card carries a `.cacts` box:
 // where it is on the table and 加入 / 拿掉 (table.js fills and refreshes it).
 let allCards = null, cardType = 'all', cardsP = null;
-const TYPE_ZH = {all:'全部', event:'事件', item:'物品', omen:'预兆'};
+const TYPE_ZH = {all:'All', event:'Event', item:'Item', omen:'Omen'};
 function loadCards(){
   if (!cardsP) cardsP = fetch('/api/cards').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { cardsP = null; return []; });
   return cardsP;
@@ -673,7 +673,7 @@ async function showCards(){
   showMain('cards');
   window.scrollTo(0,0);
   if (!allCards){
-    $('#cardList').innerHTML = '<div class="missing"><p>载入卡牌中…</p></div>';
+    $('#cardList').innerHTML = '<div class="missing"><p>Loading cards…</p></div>';
     allCards = await loadCards();
   }
   renderCards();
@@ -682,12 +682,12 @@ function setCardType(t){ cardType = t; renderCards(); }
 function cardHtml(c, open){
   const acts = window.BGMTable ? window.BGMTable.cardActsHtml(c.id) : '';
   return `<details class="card" data-id="${esc(c.id)}"${open ? ' open' : ''}>
-    <summary><b>${esc(c.name_zh)}</b><small>${esc(c.name_en)} · ${TYPE_ZH[c.type] || ''}${c.weapon ? ' · 武器' : ''}</small></summary>
+    <summary><b>${esc(c.name_zh)}</b><small>${esc(c.name_en)} · ${TYPE_ZH[c.type] || ''}${c.weapon ? ' · Weapon' : ''}</small></summary>
     <div class="cbody">
       <div class="ctext">${esc(c.text_zh)}</div>
       ${c.flavor_zh ? `<div class="cflav">${esc(c.flavor_zh)}</div>` : ''}
       ${c.note_zh ? `<div class="cnote">${esc(c.note_zh)}</div>` : ''}
-      ${c.ambiguous_zh ? `<div class="camb"><b>⚖ 裁判${c.ambiguous_ai ? ' <span class="aitag">AI 判断</span>' : ''}</b>${esc(c.ambiguous_zh)}</div>` : ''}
+      ${c.ambiguous_zh ? `<div class="camb"><b>⚖ Referee${c.ambiguous_ai ? ' <span class="aitag">AI call</span>' : ''}</b>${esc(c.ambiguous_zh)}</div>` : ''}
       <div class="cen">${esc(c.text_en)}${c.flavor_en ? `\n\n${esc(c.flavor_en)}` : ''}</div>
       <div class="cacts" data-card="${esc(c.id)}">${acts}</div>
     </div></details>`;
@@ -698,14 +698,14 @@ function renderCards(){
   const T = window.TableCore, raw = $('#cardQ').value, q = T.norm(raw);
   const list = T.searchCards(allCards, raw, cardType);
   const typeName = TYPE_ZH[cardType];
-  const scope = cardType === 'all' ? '全部卡牌' : `${typeName}卡`;
-  $('#cardCount').innerHTML = (q ? `${scope}：找到 ${list.length} 张` : `${scope}：共 ${list.length} 张`)
-    + (cardType !== 'all' ? ' · <button class="linkbtn" type="button" data-ct-all>搜全部</button>' : '');
+  const scope = cardType === 'all' ? 'All cards' : `${typeName} cards`;
+  $('#cardCount').innerHTML = (q ? `${scope}: ${list.length} found` : `${scope}: ${list.length} cards`)
+    + (cardType !== 'all' ? ' · <button class="linkbtn" type="button" data-ct-all>Search all</button>' : '');
   const byId = Object.fromEntries(allCards.map(c => [c.id, c]));
   const recent = q ? [] : recentIds().map(id => byId[id]).filter(c => c && (cardType === 'all' || c.type === cardType));
   const letterOf = c => (c.pinyin || '#')[0].toUpperCase().replace(/[^A-Z]/, '#');
   const letters = [];
-  let h = recent.length ? `<h3 class="cletter crecent">最近查过</h3>${recent.map(c => cardHtml(c, false)).join('')}` : '';
+  let h = recent.length ? `<h3 class="cletter crecent">Recently viewed</h3>${recent.map(c => cardHtml(c, false)).join('')}` : '';
   h += list.map(c => {
     let head = '';
     if (!q){
@@ -715,7 +715,7 @@ function renderCards(){
     return head + cardHtml(c, q && list.length <= 3);
   }).join('');
   $('#cardList').innerHTML = list.length || recent.length ? h
-    : `<div class="missing"><p>没有找到。换个关键词${cardType !== 'all' ? '，或者点「全部」搜所有卡' : ''}。</p></div>`;
+    : `<div class="missing"><p>Nothing found. Try another word${cardType !== 'all' ? ', or tap “All” to search every card' : ''}.</p></div>`;
   renderAZ(q ? [] : letters);
 }
 // only a card the user taps open counts as 「查过」; the auto-open of a ≤3-hit search does not
@@ -806,11 +806,11 @@ function closeSheet(){ sheet.classList.remove('on'); scrim.classList.remove('on'
 $('#sToTable').onclick = () => { closeSheet(); if (location.hash !== '#/table') location.hash = '#/table'; };
 $('#fab').onclick = openSheet; $('#close').onclick = closeSheet; scrim.onclick = closeSheet;
 
-function ctxLabel(c){ return c.haunt ? (c.sure === false ? `#${c.haunt} · 发送前确认哪一方` : `当前：#${c.haunt} ${c.side === 'gm' ? GM_ASK_ZH : c.side === 'traitor' ? '叛徒方' : '英雄方'}`) : '不带剧本'; }
+function ctxLabel(c){ return c.haunt ? (c.sure === false ? `#${c.haunt} · pick a side` : `#${c.haunt} · ${c.side === 'gm' ? GM_ASK_ZH : c.side === 'traitor' ? 'Traitor' : 'Heroes'}`) : 'No book'; }
 // D61: the 主持人（GM） asks with side 'gm' (both books, no spoiler guard) by default whenever a haunt is set, until
 // they pick another side on the chip for this haunt (`picked`). The server checks the phone's cid is the GM; a phone
 // that is no longer the GM falls back to 「发送前确认哪一方」 so it never sends 'gm'.
-const GM_ASK_ZH = '主持人（两本都看）';
+const GM_ASK_ZH = 'GM (both books)';
 function gmAskDefault(){
   if (!askCtx.haunt) return;
   if (gmBooks()){ if (!askCtx.picked) askCtx = {haunt: askCtx.haunt, side: 'gm', sure: true}; }
@@ -832,7 +832,7 @@ function pickAskSide(then){
   opts.push({haunt:null, side:'none', sure:true});
   const m = document.createElement('div');
   m.className = 'modal chipmenu';
-  m.innerHTML = `<div class="box"><h3 style="color:var(--candle2)">这次按哪一方问？</h3><p>裁判会据此查对应剧本，只回答这一方能知道的</p>${opts.map((o,i) =>
+  m.innerHTML = `<div class="box"><h3 style="color:var(--candle2)">Ask as which side?</h3><p>The referee checks that side's book and answers only what that side may know</p>${opts.map((o,i) =>
     `<button data-i="${i}" class="${askCtx.sure !== false && o.haunt === askCtx.haunt && o.side === askCtx.side ? 'sel' : ''}">${esc(ctxLabel(o))}</button>`).join('')}</div>`;
   m.onclick = e => {
     const b = e.target.closest('button[data-i]');
@@ -841,7 +841,7 @@ function pickAskSide(then){
     const o = opts[+b.dataset.i];
     const set = () => { askCtx = o; renderChip(); then && then(); };
     if (o.side === 'traitor' && gmBooks()) gmTraitorBox(set, () => {});  // D59 ①: every time; 取消 keeps the old side
-    else if (o.side === 'traitor' && !traitorOK) confirmBox('确认你是叛徒？', '英雄请勿查看', () => { traitorOK = true; set(); });
+    else if (o.side === 'traitor' && !traitorOK) confirmBox('Are you the traitor?', 'Heroes, look away', () => { traitorOK = true; set(); });
     else set();
   };
   document.body.appendChild(m);
@@ -859,14 +859,14 @@ function renderMsgs(pending, error, retry, partial){
   if (mode === 'table'){ renderTable(pending, error); return; }
   if (!pending && !error && live) pending = live.q;  // re-drawn mid-stream (sheet reopened, mode switched back)
   if (!history.length && !pending && !error){
-    msgs.innerHTML = askCtx.haunt && askCtx.side === 'gm' ? `<div class="empty">你是主持人（GM），两本书都看过：这次裁判直接用两本书回答，不防剧透。<br>裁判仍然不说谁是叛徒。<br><br>想按某一方问，点上面的标签换。</div>` : `<div class="empty">裁判读过双方剧本，但不会向你剧透对方的秘密。<br><br><b>举例：</b>“晕眩的怪物会挡住我吗？”<br>“我这回合还能再捡物品吗？”</div>`;
+    msgs.innerHTML = askCtx.haunt && askCtx.side === 'gm' ? `<div class="empty">You are the GM and have read both books: the referee answers from both books, with no spoiler guard.<br>It still never says who the traitor is.<br><br>To ask as one side, tap the label above.</div>` : `<div class="empty">The referee has read both books but won't spoil the other side's secrets.<br><br><b>Examples:</b> “Does a stunned monster block me?”<br>“Can I still pick up an item this turn?”</div>`;
     return;
   }
   let h = history.map(x => `<div class="q">${esc(x.q)}</div><div class="a">${renderAnswer(x.a)}</div>`).join('');
-  const rbtn = retry ? `<br><button class="retry" type="button">重试</button>` : '';
+  const rbtn = retry ? `<br><button class="retry" type="button">Retry</button>` : '';
   const text = !error && live && live.q === pending ? live.text : '';
   if (pending) h += `<div class="q">${esc(pending)}</div>` + (error ? (partial ? `<div class="a">${renderAnswer(partial)}<br><span class="cut">${esc(error)}</span>${rbtn}</div>` : `<div class="a err">${esc(error)}${rbtn}</div>`)
-    : text ? `<div class="a live">${renderAnswer(text)}</div>` : `<div class="loading"><i></i><i></i><i></i>裁判翻书中…</div>`);
+    : text ? `<div class="a live">${renderAnswer(text)}</div>` : `<div class="loading"><i></i><i></i><i></i>The referee is checking the books…</div>`);
   msgs.innerHTML = h;
   const rb = msgs.querySelector('.retry');
   if (rb) rb.onclick = () => { qEl.value = pending; $('#composer').requestSubmit(); };
@@ -889,8 +889,8 @@ $('#composer').onsubmit = async e => {
   try {
     const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, signal:ctl.signal,
       body: JSON.stringify({haunt: askCtx.haunt, side: askCtx.haunt ? askCtx.side : 'none', dlc, question: q, history: history.slice(-6), game: gameCode || null, cid})});
-    if (r.status === 403){ const d = await r.json().catch(() => ({})); live = null; renderChip(); renderMsgs(q, d.detail || '服务器返回 403', true); return; }  // D61: not the GM any more
-    if (!r.ok) throw new Error('服务器返回 ' + r.status);
+    if (r.status === 403){ const d = await r.json().catch(() => ({})); live = null; renderChip(); renderMsgs(q, d.detail || 'Server returned 403', true); return; }  // D61: not the GM any more
+    if (!r.ok) throw new Error('Server returned ' + r.status);
     let fin = null;
     if (!(r.headers.get('content-type') || '').includes('ndjson')){ const d = await r.json(); fin = d.error ? {ok: false, error: d.answer} : {ok: true, answer: d.answer}; }
     else {  // D62: NDJSON — {"t": piece}… then {"done": true, ok, answer | error, partial}
@@ -910,15 +910,15 @@ $('#composer').onsubmit = async e => {
       }
     }
     const shown = live.text; live = null;
-    if (!fin) throw new Error('回答传到一半断了');
+    if (!fin) throw new Error('The answer was cut off halfway');
     if (!fin.ok){ renderMsgs(q, fin.error, true, fin.partial ? shown : ''); return; }
-    history.push({q, a: fin.answer || '（裁判没有给出回答）'});  // the full final answer, not the pieces
+    history.push({q, a: fin.answer || '(The referee gave no answer)'});  // the full final answer, not the pieces
     history = history.slice(-6);
     renderMsgs();
     if (!shown) typeLast();  // nothing streamed (old-style reply): keep the typewriter
   } catch (err){
     const shown = live ? live.text : ''; live = null;
-    renderMsgs(q, err.name === 'AbortError' ? '超时：裁判没回应。点「重试」再问一次。' : '连不上裁判：' + (err.message || err) + '。请确认在同一个 Wi-Fi。', true, shown);
+    renderMsgs(q, err.name === 'AbortError' ? 'Timed out: the referee didn\'t respond. Tap “Retry” to ask again.' : 'Can\'t reach the referee: ' + (err.message || err) + '. Make sure you\'re on the same Wi-Fi.', true, shown);
   } finally { clearTimeout(timer); busy = false; $('#send').disabled = false; }
 };
 // D62: draw the growing answer at most once per frame; only the last bubble is rewritten.
@@ -955,7 +955,7 @@ function choiceBox(title, msg, yes, no, onYes, onNo){
 }
 async function api(path, body){
   const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
-  if (!r.ok){ const d = await r.json().catch(() => ({})); const e = new Error(d.detail || ('服务器返回 ' + r.status)); e.status = r.status; throw e; }
+  if (!r.ok){ const d = await r.json().catch(() => ({})); const e = new Error(d.detail || ('Server returned ' + r.status)); e.status = r.status; throw e; }
   return r.json();
 }
 renderGamebar.n = 0;
@@ -974,37 +974,37 @@ function renderGamebar(){
     const ask = ++renderGamebar.n;
     api('/api/game/current').then(() => {
       if (gameCode || ask !== renderGamebar.n || !homeIsTheScreen()) return;
-      el.innerHTML = '<div style="font-size:13px;color:var(--ink2);text-align:center">进入当前这局…</div>';
+      el.innerHTML = '<div style="font-size:13px;color:var(--ink2);text-align:center">Joining the current game…</div>';
       api(`/api/game/current?cid=${cid}`).then(st => { if (!gameCode && homeIsTheScreen()) joinGame(st.code, st, true); })
         .catch(() => setTimeout(renderGamebar, 1500));  // it ended just now (or the network blinked): look again
     }).catch(() => {
       if (gameCode || ask !== renderGamebar.n) return;
-      el.innerHTML = `<div class="row"><button id="gNew">开始新的一局</button></div>`;
-      $('#gNew').onclick = async () => { try { const st = await api('/api/game', {dlc}); joinGame(st.code, st, true); toast(st.existing ? '已经有人开了一局，已加入' : '已开局，让大家打开这个网址加入'); } catch(e){ toast('开局失败：' + e.message); } };
+      el.innerHTML = `<div class="row"><button id="gNew">Start a new game</button></div>`;
+      $('#gNew').onclick = async () => { try { const st = await api('/api/game', {dlc}); joinGame(st.code, st, true); toast(st.existing ? 'Someone already started a game; you joined it' : 'Game started. Have everyone open this address to join'); } catch(e){ toast('Couldn\'t start the game: ' + e.message); } };
     });
     return;
   }
   // In the one game. No room code (D36); leaving never gives up a seat (D37), so no 离开 here.
   const st = gameState || {}, tv = window.BGMTable && window.BGMTable.view(), me = tv && tv.me;
-  const t = st.haunt ? `剧本 #${st.haunt}${titles[st.haunt] ? ' ' + titles[st.haunt].title_zh : ''}` : '剧本未定';
-  const mine = me && me.role === 'gm' ? '回到牌桌 · 主持人（GM）' : me && me.role === 'helper' ? '回到牌桌 · 协助者' : me && me.role === 'spectator' ? '回到牌桌 · 旁观' : me && me.role ? `回到牌桌 · ${me.seat} 号` : '选身份入座';  // F4: helpers and spectators have no seat
+  const t = st.haunt ? `Haunt #${st.haunt}${titles[st.haunt] ? ' ' + titles[st.haunt].title_zh : ''}` : 'No haunt yet';
+  const mine = me && me.role === 'gm' ? 'Back to the table · GM' : me && me.role === 'helper' ? 'Back to the table · Helper' : me && me.role === 'spectator' ? 'Back to the table · Watching' : me && me.role ? `Back to the table · Seat ${me.seat}` : 'Pick a role and sit';  // F4: helpers and spectators have no seat
   el.innerHTML = `<div class="row"><button id="gTable" style="background:var(--acc);color:var(--acc-ink);font-weight:700;border-color:var(--acc)">${esc(mine)}</button></div>
-    <div style="font-size:12px;color:var(--ink2);margin-top:6px;text-align:center">当前这局 · ${esc(t)} · ${st.players || 1} 部手机在线${st.haunt ? ` · <a href="#" id="gResult" style="color:inherit">${st.result ? '已记录：' + WIN[st.result.winner] + ' · 改' : '这局结束了？记录结果'}</a>` : ''}</div>`;
+    <div style="font-size:12px;color:var(--ink2);margin-top:6px;text-align:center">Current game · ${esc(t)} · ${st.players || 1} phone(s) online${st.haunt ? ` · <a href="#" id="gResult" style="color:inherit">${st.result ? 'Recorded: ' + WIN[st.result.winner] + ' · edit' : 'Game over? Record the result'}</a>` : ''}</div>`;
   $('#gTable').onclick = () => { location.hash = me && me.role ? '#/table' : '#/join'; };
   if ($('#gResult')) $('#gResult').onclick = e => { e.preventDefault(); resultBox(); };
 }
 // After a game: who won, how many players, one note. Feeds the 6-player ratings (counts shown in the
 // haunt picker; the note can mention secret rules, so it is only stored for Claude, never shown).
-const WIN = {hero:'英雄胜', traitor:'叛徒胜', other:'有人胜出'};
+const WIN = {hero:'Heroes won', traitor:'Traitor won', other:'Someone won'};
 function resultBox(){
   const st = gameState || {}, noTraitor = (titles[st.haunt] || {}).favor === '无叛徒';
   let winner = st.result ? st.result.winner : '', players = st.result ? st.result.players : 6;
   const m = document.createElement('div'); m.className = 'modal chipmenu';
-  m.innerHTML = `<div class="box"><h3 style="color:#fff">这局谁赢了？</h3><p>剧本 #${st.haunt}。用来校准作祟评级，以后评寡妇步道也会参考。备注只给 Claude 看，不会显示给别人。</p>
-    <div class="row rw" style="gap:8px">${noTraitor ? '<button data-w="other">有人胜出</button>' : '<button data-w="hero">英雄胜</button><button data-w="traitor">叛徒胜</button>'}</div>
-    <div class="row rp" style="gap:6px;margin-top:6px">${[3,4,5,6].map(n => `<button data-p="${n}" style="height:44px">${n}人</button>`).join('')}</div>
-    <textarea id="rNote" maxlength="500" placeholder="一句话：为什么赢/输（例：五个英雄守住门口，叛徒长不起来）" style="width:100%;min-height:70px;margin:6px 0 12px;padding:10px;border-radius:12px;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:15px"></textarea>
-    <div class="row"><button class="no">取消</button><button class="yes" style="background:#f2f2f2;color:#111">保存</button></div></div>`;
+  m.innerHTML = `<div class="box"><h3 style="color:#fff">Who won this game?</h3><p>Haunt #${st.haunt}. Used to calibrate the haunt ratings, and later for rating Widow's Walk. The note is only for Claude and is never shown to anyone else.</p>
+    <div class="row rw" style="gap:8px">${noTraitor ? '<button data-w="other">Someone won</button>' : '<button data-w="hero">Heroes won</button><button data-w="traitor">Traitor won</button>'}</div>
+    <div class="row rp" style="gap:6px;margin-top:6px">${[3,4,5,6].map(n => `<button data-p="${n}" style="height:44px">${n}P</button>`).join('')}</div>
+    <textarea id="rNote" maxlength="500" placeholder="One line: why it was won/lost (e.g. five heroes held the door, the traitor never got going)" style="width:100%;min-height:70px;margin:6px 0 12px;padding:10px;border-radius:12px;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:15px"></textarea>
+    <div class="row"><button class="no">Cancel</button><button class="yes" style="background:#f2f2f2;color:#111">Save</button></div></div>`;
   const paint = () => {
     m.querySelectorAll('[data-w]').forEach(b => b.style.outline = b.dataset.w === winner ? '2px solid #fff' : '');
     m.querySelectorAll('[data-p]').forEach(b => b.style.outline = +b.dataset.p === players ? '2px solid #fff' : '');
@@ -1013,12 +1013,12 @@ function resultBox(){
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { players = +b.dataset.p; paint(); });
   m.querySelector('.no').onclick = () => m.remove();
   m.querySelector('.yes').onclick = async () => {
-    if (!winner){ toast('先选谁赢了'); return; }
+    if (!winner){ toast('Pick who won first'); return; }
     try {
       applyGame(await api(`/api/game/${gameCode}/result`, {winner, players, note: m.querySelector('#rNote').value, cid}));
-      m.remove(); toast('已记录，谢谢！');
+      m.remove(); toast('Recorded. Thanks!');
       fetch('/api/haunts').then(r => r.json()).then(list => { list.forEach(t => titles[t.num] = t); renderPreview(); }).catch(() => {});
-    } catch(err){ toast('没存上：' + err.message); }
+    } catch(err){ toast('Not saved: ' + err.message); }
   };
   paint(); document.body.appendChild(m);
 }
@@ -1046,7 +1046,7 @@ async function pollGame(){
     leaveGame();
     window.BGM.findGame().then(found => {
       if (found){ if (/^#\/(join|table)$/.test(location.hash)) window.BGMTable.show(location.hash.slice(2)); return; }
-      toast('这局结束了'); if (/^#\/(join|table)$/.test(location.hash)) location.hash = '';
+      toast('This game has ended'); if (/^#\/(join|table)$/.test(location.hash)) location.hash = '';
     });
   } }
 }
@@ -1069,7 +1069,7 @@ function applyGame(st){
     if (old && old.status === 'pending' && r.status !== 'pending'){
       if (overlayId === r.id) renderOverlay(r); else if (!overlayQ.includes(r.id)) overlayQ.push(r.id);
     }
-    if (old && old.status === 'voting' && r.status !== 'voting' && !reading()) toast(r.status === 'adopted' ? `全桌通过${r.chosen ? '选项 ' + r.chosen : ''}：${r.question.slice(0,18)}…` : r.status === 'tied' ? `平票：${r.question.slice(0,18)}…（桌上自己定）` : `全桌否决：${r.question.slice(0,18)}…`);
+    if (old && old.status === 'voting' && r.status !== 'voting' && !reading()) toast(r.status === 'adopted' ? `Table adopted${r.chosen ? ' option ' + r.chosen : ''}: ${r.question.slice(0,18)}…` : r.status === 'tied' ? `Tie: ${r.question.slice(0,18)}… (table decides)` : `Table rejected: ${r.question.slice(0,18)}…`);
   }
   store.set('seen.' + gameCode, [...seen].slice(-100));
   // D63: new dice rolls → the same 3D throw on every phone (table-dice.js); the first poll only marks them seen
@@ -1093,24 +1093,24 @@ const GAVEL = `<svg class="gavel" viewBox="0 0 100 100" aria-hidden="true"><g tr
 // counts v1 / v2); one or none keeps 同意 / 不同意. Option 1 is the AI's conclusion. Votes are idempotent (§3.6 c).
 function votesHtml(r){
   const opts = r.options || [];
-  if (r.status !== 'voting') return opts.length === 2 && r.chosen ? `<div class="vopt"><b>全桌选了选项 ${r.chosen}</b>：${esc(opts[r.chosen - 1])}</div>` : '';
-  if (opts.length === 2) return `<div class="vopts">${opts.map((o, i) => `<button class="opt" data-vote="${i + 1}" data-id="${r.id}"><b>选项 ${i + 1}${i === 0 ? '（AI 的结论）' : ''}</b>${esc(o)}<small>${(i === 0 ? r.v1 : r.v2) || 0} 票</small></button>`).join('')}</div>`;
-  return `${opts.length === 1 ? `<div class="vopt">投票：${esc(opts[0])}</div>` : ''}<div class="votes"><button class="yes" data-vote="yes" data-id="${r.id}">同意（${r.yes}）</button><button class="no" data-vote="no" data-id="${r.id}">不同意（${r.no}）</button></div>`;
+  if (r.status !== 'voting') return opts.length === 2 && r.chosen ? `<div class="vopt"><b>Table chose option ${r.chosen}</b>: ${esc(opts[r.chosen - 1])}</div>` : '';
+  if (opts.length === 2) return `<div class="vopts">${opts.map((o, i) => `<button class="opt" data-vote="${i + 1}" data-id="${r.id}"><b>Option ${i + 1}${i === 0 ? ' (AI\'s answer)' : ''}</b>${esc(o)}<small>${(i === 0 ? r.v1 : r.v2) || 0} votes</small></button>`).join('')}</div>`;
+  return `${opts.length === 1 ? `<div class="vopt">Vote: ${esc(opts[0])}</div>` : ''}<div class="votes"><button class="yes" data-vote="yes" data-id="${r.id}">For (${r.yes})</button><button class="no" data-vote="no" data-id="${r.id}">Against (${r.no})</button></div>`;
 }
-const STATUS = {adopted:'已生效', voting:'全桌表决中', rejected:'被否决', pending:'裁判核对中', failed:'裁决失败', superseded:'已被改判', tied:'平票：桌上自己定（可以再提请一次）'};
+const STATUS = {adopted:'In effect', voting:'Table voting', rejected:'Rejected', pending:'Referee checking', failed:'Ruling failed', superseded:'Overruled', tied:'Tie: the table decides (you can ask again)'};
 // how a ruling relates to the ruling book (earlier rulings, by number)
 function relHtml(r){
-  const ns = (r.related || []).map(n => `第 ${n} 条`).join('、');
-  if (r.superseded_by) return `<div class="rel">已被第 ${r.superseded_by} 条改判，不再作数</div>`;
-  if (r.dup_of) return `<div class="rel">与第 ${r.dup_of} 条相同（不另记一条）</div>`;
-  if (r.overrides && r.overrides.length) return `<div class="rel">要改判 ${ns}${r.prior ? '（原裁决：' + esc(r.prior) + '）' : ''}<br>全桌表决通过才生效；通过后原裁决作废</div>`;
-  if (r.relation === 'extends' && ns) return `<div class="rel">接着 ${ns}${r.prior ? '：' + esc(r.prior) : ''}</div>`;
+  const ns = (r.related || []).map(n => `#${n}`).join(', ');
+  if (r.superseded_by) return `<div class="rel">Overruled by #${r.superseded_by}; no longer stands</div>`;
+  if (r.dup_of) return `<div class="rel">Same as #${r.dup_of} (not recorded again)</div>`;
+  if (r.overrides && r.overrides.length) return `<div class="rel">Would overrule ${ns}${r.prior ? ' (earlier ruling: ' + esc(r.prior) + ')' : ''}<br>Takes effect only if the table votes for it; then the earlier ruling is void</div>`;
+  if (r.relation === 'extends' && ns) return `<div class="rel">Builds on ${ns}${r.prior ? ': ' + esc(r.prior) : ''}</div>`;
   return '';
 }
-function numLabel(r){ return r.n ? `第 ${r.n} 条 · ` : ''; }
+function numLabel(r){ return r.n ? `#${r.n} · ` : ''; }
 // what the ruling rests on (server: RULING_SOURCES)
-const SOURCE = {'通则':'通则（规则书）', '卡牌':'卡牌原文', '剧本规则':'本局剧本规则', '剧本覆盖通则':'剧本覆盖通则（规则书第 17 页：冲突时听剧本）', '无明文推断':'无明文 · 裁判推断，全桌投票'};
-function srcHtml(r){ return r.source ? `<span class="basisnote">依据：<b>${esc(SOURCE[r.source] || r.source)}</b></span>` : ''; }
+const SOURCE = {'通则':'General rules (rulebook)', '卡牌':'Card text', '剧本规则':'This haunt\'s rules', '剧本覆盖通则':'Haunt overrides the general rules (rulebook p. 17: the haunt wins in a conflict)', '无明文推断':'Not written · referee\'s inference, table votes'};
+function srcHtml(r){ return r.source ? `<span class="basisnote">Basis: <b>${esc(SOURCE[r.source] || r.source)}</b></span>` : ''; }
 // The basis label sits right in front of the one-line reason: 【通则】电梯是板块自己移动……
 function tagHtml(r){ return r.source ? `<span class="srctag">${esc(r.source)}</span>` : ''; }
 // D56 ④ + D60: the 全桌裁决 overlay is the ONLY thing that pops up on every phone. It may wait: while the phone is
@@ -1120,8 +1120,8 @@ function reading(){ return !!current || !$('#cards').classList.contains('hidden'
 function inRoom(){ const tv = window.BGMTable && window.BGMTable.view(); return !!(gameCode && tv && tv.me && tv.me.role); }
 function renderToTable(){
   const on = inRoom();
-  $('#back').textContent = on ? '‹ 回牌桌' : '‹ 返回';
-  $('#cardsBack').textContent = on ? '‹ 回牌桌' : '‹ 返回';
+  $('#back').textContent = on ? '‹ Table' : '‹ Back';
+  $('#cardsBack').textContent = on ? '‹ Table' : '‹ Back';
   $('#sToTable').classList.toggle('hidden', !on);
 }
 function showNextOverlay(){
@@ -1134,18 +1134,18 @@ function showNextOverlay(){
 function renderOverlay(r){
   const el = $('#verdict');
   if (r.status === 'pending'){
-    el.innerHTML = `${GAVEL}<div class="stamp">肃静！</div>
-      <div class="box"><div class="vq">有人提请全桌裁决：</div><div class="vt" style="font-size:18px">${esc(r.question)}</div>
-      <div class="loading" style="margin-top:12px;color:#ece6d6;font-weight:700"><i></i><i></i><i></i>裁判正在核对双方剧本…</div>
-      <button class="ok">先收起（结果出来会再弹出）</button></div>`;
+    el.innerHTML = `${GAVEL}<div class="stamp">Silence!</div>
+      <div class="box"><div class="vq">Someone called a table ruling:</div><div class="vt" style="font-size:18px">${esc(r.question)}</div>
+      <div class="loading" style="margin-top:12px;color:#ece6d6;font-weight:700"><i></i><i></i><i></i>The referee is checking both books…</div>
+      <button class="ok">Hide for now (it pops up again with the result)</button></div>`;
     el.classList.remove('hidden');
     el.querySelector('.ok').onclick = () => { el.classList.add('hidden'); overlayId = null; showNextOverlay(); };
     return;
   }
-  el.innerHTML = `${GAVEL}<div class="stamp">裁决！</div>
-    <div class="box"><div class="vq">${numLabel(r)}提请：${esc(r.question)}</div>${relHtml(r)}<div class="vv">${esc(r.verdict)}</div><div class="vwhy">${tagHtml(r)}<span class="vt"></span></div>
-    <span class="st ${r.status}">${STATUS[r.status]}</span><span class="basisnote">裁判已核对双方剧本，裁决不透露任何一方剧本的其他内容</span>
-    <div class="vbox">${votesHtml(r)}</div><button class="ok">知道了</button></div>`;
+  el.innerHTML = `${GAVEL}<div class="stamp">Ruling!</div>
+    <div class="box"><div class="vq">${numLabel(r)}Asked: ${esc(r.question)}</div>${relHtml(r)}<div class="vv">${esc(r.verdict)}</div><div class="vwhy">${tagHtml(r)}<span class="vt"></span></div>
+    <span class="st ${r.status}">${STATUS[r.status]}</span><span class="basisnote">The referee checked both books; the ruling reveals nothing else from either book</span>
+    <div class="vbox">${votesHtml(r)}</div><button class="ok">Got it</button></div>`;
   el.classList.remove('hidden');
   el.scrollTop = 0;
   setTimeout(() => typeText(el.querySelector('.vt'), r.text), 800);
@@ -1154,8 +1154,8 @@ function renderOverlay(r){
 document.addEventListener('click', async e => {
   const b = e.target.closest('button[data-vote]'); if (!b || !gameCode) return;
   b.parentElement.querySelectorAll('button').forEach(x => x.disabled = true);
-  try { applyGame(await api(`/api/game/${gameCode}/vote`, {ruling_id: b.dataset.id, cid, vote: b.dataset.vote})); toast('已投票'); }
-  catch(err){ toast('投票失败：' + err.message); }
+  try { applyGame(await api(`/api/game/${gameCode}/vote`, {ruling_id: b.dataset.id, cid, vote: b.dataset.vote})); toast('Vote cast'); }
+  catch(err){ toast('Vote failed: ' + err.message); }
   const vb = document.querySelector('#verdict .vbox'); const r = rulingById(b.dataset.id);
   if (vb && r){ vb.innerHTML = votesHtml(r); const st = document.querySelector('#verdict .st'); if (st){ st.className = 'st ' + r.status; st.textContent = STATUS[r.status]; } }
 });
@@ -1170,17 +1170,17 @@ function typeLast(){ const all = msgs.querySelectorAll('.a'); const a = all[all.
 function renderModeSeg(){
   $('#modeSeg').classList.toggle('hidden', !gameCode);
   document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-  qEl.placeholder = mode === 'table' ? '描述桌上的争议，比如：英雄进电梯能带走里面的受害者吗？' : '比如：怪物晕眩后还能挡路吗？';
-  $('#send').textContent = mode === 'table' ? '提请裁决' : '发送';
+  qEl.placeholder = mode === 'table' ? 'Describe the dispute, e.g. Can a hero in the elevator take the victim inside along?' : 'e.g. Does a stunned monster still block?';
+  $('#send').textContent = mode === 'table' ? 'Call ruling' : 'Send';
 }
 document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { mode = b.dataset.mode; renderModeSeg(); renderMsgs(); });
 function renderTable(pending, error){
   const rs = (gameState && gameState.rulings) || [];
-  let h = rs.length ? '' : `<div class="empty">这里是本局的<b>全桌裁决记录</b>。<br>提请后，裁决会同时弹到每个人的手机上；<br>规则没写的情况由全桌投票。<br>裁决直接给结论并写明依据（通则 / 剧本规则 / 剧本覆盖通则），<br>但不透露任何一方剧本的其他内容。<br>每条裁决有编号，组成本局的<b>裁决书</b>：新问题会先查以前的裁决，<br>不重复、不矛盾；要改判须全桌表决。</div>`;
+  let h = rs.length ? '' : `<div class="empty">This is the game's <b>table ruling log</b>.<br>When you call one, the ruling pops up on every phone at once;<br>where the rules are silent, the table votes.<br>A ruling gives the answer and its basis (general rules / haunt rules / haunt overrides general rules),<br>but reveals nothing else from either book.<br>Rulings are numbered and make up this game's <b>ruling book</b>: a new question checks earlier rulings first,<br>so nothing repeats or contradicts; overruling one takes a table vote.</div>`;
   for (const r of rs) h += `<div class="q tq">${numLabel(r)}${esc(r.question)}</div>` + (r.status === 'pending'
-    ? `<div class="loading"><i></i><i></i><i></i>肃静！裁判正在核对双方剧本…</div>`
-    : `<div class="a rl${r.status === 'superseded' ? ' old' : ''}">${relHtml(r)}<strong>${esc(r.verdict)}</strong><br>${tagHtml(r)}${renderAnswer(r.text)}<br><span class="st ${r.status}">${STATUS[r.status]}</span>${votesHtml(r)}${r.status === 'failed' && r === rs[rs.length - 1] ? `<br><button class="retry" type="button" data-q="${esc(r.question)}">重试</button>` : ''}</div>`);
-  if (pending) h += `<div class="q tq">${esc(pending)}</div>` + (error ? `<div class="a err">${esc(error)}</div>` : `<div class="loading"><i></i><i></i><i></i>肃静！裁判正在核对双方剧本…</div>`);
+    ? `<div class="loading"><i></i><i></i><i></i>Silence! The referee is checking both books…</div>`
+    : `<div class="a rl${r.status === 'superseded' ? ' old' : ''}">${relHtml(r)}<strong>${esc(r.verdict)}</strong><br>${tagHtml(r)}${renderAnswer(r.text)}<br><span class="st ${r.status}">${STATUS[r.status]}</span>${votesHtml(r)}${r.status === 'failed' && r === rs[rs.length - 1] ? `<br><button class="retry" type="button" data-q="${esc(r.question)}">Retry</button>` : ''}</div>`);
+  if (pending) h += `<div class="q tq">${esc(pending)}</div>` + (error ? `<div class="a err">${esc(error)}</div>` : `<div class="loading"><i></i><i></i><i></i>Silence! The referee is checking both books…</div>`);
   msgs.innerHTML = h; msgs.scrollTop = msgs.scrollHeight;
   const rb = msgs.querySelector('.retry');
   if (rb) rb.onclick = () => { if (!busy) submitRuling(rb.dataset.q); };
@@ -1191,7 +1191,7 @@ async function submitRuling(q){
   const req = api(`/api/game/${gameCode}/ruling`, {question: q, cid});
   setTimeout(() => { closeSheet(); pollGame(); }, 600);
   try { applyGame(await req); }
-  catch(err){ renderTable(q, err.status === 409 ? err.message : '裁决失败：' + err.message); if (err.status !== 409) qEl.value = q; }
+  catch(err){ renderTable(q, err.status === 409 ? err.message : 'Ruling failed: ' + err.message); if (err.status !== 409) qEl.value = q; }
   finally { busy = false; $('#send').disabled = false; }
 }
 
@@ -1207,7 +1207,7 @@ window.BGM = {
   lockSide,  // table-haunt.js: a side-picked helper's own side from View.me.side (null = no lock)
   loadCards, openCards, addRecent,
   // the room's haunt, for the table's top line (shared by everyone, set from 看剧本; CONTRACT v2 §4.10)
-  hauntText: () => { const n = gameState && gameState.haunt; return n ? `剧本 #${n}${titles[n] ? ' ' + titles[n].title_zh : ''}` : '剧本未定'; },
+  hauntText: () => { const n = gameState && gameState.haunt; return n ? `Haunt #${n}${titles[n] ? ' ' + titles[n].title_zh : ''}` : 'No haunt yet'; },
   // Only the table / join screens leave; a phone reading a book or the card list stays there (same as pollGame's 404 path).
   onEnded: () => { leaveGame(); if (/^#\/(join|table)$/.test(location.hash)) location.hash = ''; },
   boot(){

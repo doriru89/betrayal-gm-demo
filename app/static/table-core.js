@@ -9,16 +9,16 @@
 
   // Order on the seat and in the sheet: 速 力 知 神 (plan_v2 §⑥; 神 = 神志, the word the card texts use).
   const TRAITS = [
-    ['speed', '速', '速度'],
-    ['might', '力', '力量'],
-    ['knowledge', '知', '知识'],
-    ['sanity', '神', '神志'],
+    ['speed', 'Sp', 'Spd'],
+    ['might', 'Mi', 'Mgt'],
+    ['knowledge', 'Kn', 'Kno'],
+    ['sanity', 'Sa', 'San'],
   ];
   // The three piles on the table (D60): no counts, a tap opens the card search filtered to that type.
   const DECKS = [
-    ['event', '事件'],
-    ['item', '物品'],
-    ['omen', '预兆'],
+    ['event', 'Event'],
+    ['item', 'Item'],
+    ['omen', 'Omen'],
   ];
   const DECK_NAME = Object.fromEntries(DECKS);
 

@@ -14,8 +14,8 @@ window.TableHaunt = function (T) {
   function slotHtml(v) {
     const me = v && v.me;
     if (!me || me.role !== 'helper') return '';
-    if (me.side) return `<div class="hbar">你是协助者，已经选好了帮哪一边：看剧本、私下问裁判都只按你那一边。</div>`;
-    return `<button class="hgo" id="hPick" type="button">作祟揭示后，点这里选你帮哪一边 ›</button>`;
+    if (me.side) return `<div class="hbar">You're a helper and have picked a side: books and private questions follow that side only.</div>`;
+    return `<button class="hgo" id="hPick" type="button">After the haunt is revealed, tap here to pick a side ›</button>`;
   }
   function bind() { const b = document.getElementById('hPick'); if (b) b.onclick = () => showPick(); }
 
@@ -34,27 +34,27 @@ window.TableHaunt = function (T) {
     if (h) h.disabled = !!pick && pick.hero === false;
     if (t) t.disabled = !!pick && pick.traitor === false;
     const n = pickEl.querySelector('.hnote');
-    if (n) n.textContent = pick && pick.hero === false ? '另一名协助者已经选了英雄，所以你只能帮叛徒。' : '';
+    if (n) n.textContent = pick && pick.hero === false ? 'The other helper already picked the heroes, so you can only help the traitor.' : '';
   }
   function showPick() {
     const v = T.view(), me = v && v.me;
     if (!me || me.role !== 'helper' || me.side) return;
     closePick();
     const m = document.createElement('div'); m.className = 'modal chipmenu hpick';
-    m.innerHTML = `<div class="box"><h3 style="color:#fff">你帮哪一边？</h3>
-      <p>选了就不能改。两名协助者只能一英雄一叛徒，或两个都帮叛徒。选好以后这部手机只看这一边的书、按这一边私下问裁判。</p>
-      <div class="row"><button data-side="hero">英雄</button><button data-side="traitor">叛徒</button></div>
-      <p class="tnote hnote"></p><button class="jback" data-x type="button">以后再选</button></div>`;
+    m.innerHTML = `<div class="box"><h3 style="color:#fff">Which side do you help?</h3>
+      <p>Once picked, it can't change. Two helpers can be one hero and one traitor, or both traitor. After that this phone reads only that side's book and asks the referee privately as that side.</p>
+      <div class="row"><button data-side="hero">Heroes</button><button data-side="traitor">Traitor</button></div>
+      <p class="tnote hnote"></p><button class="jback" data-x type="button">Pick later</button></div>`;
     m.onclick = null;  // a stray tap outside must not pick anything
     m.querySelector('[data-x]').onclick = closePick;
     m.querySelectorAll('[data-side]').forEach(b => b.onclick = () => {
       const side = b.dataset.side;
-      const go = () => T.act('side', { side }, '已选好').then(r => {
+      const go = () => T.act('side', { side }, 'Side picked').then(r => {
         if (!r) return;
         closePick(); lastLock = side; B.lockSide && B.lockSide(side);
       });
-      if (side === 'traitor') B.choiceBox('确认你帮叛徒？', '英雄请勿查看。选了就不能改。', '我帮叛徒', '取消', go);
-      else B.choiceBox('确认你帮英雄？', '选了就不能改。', '我帮英雄', '取消', go);
+      if (side === 'traitor') B.choiceBox('Help the traitor?', 'Heroes, look away. This can\'t be changed.', 'Help traitor', 'Cancel', go);
+      else B.choiceBox('Help the heroes?', 'This can\'t be changed.', 'Help heroes', 'Cancel', go);
     });
     document.body.appendChild(m); pickEl = m;
     paintPick(me.pick);

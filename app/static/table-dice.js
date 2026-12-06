@@ -3,7 +3,7 @@
 // lands on the server's faces. The throw is only a show: the result is fixed before the first frame.
 (function(){
 const B = window.BGM, { $, esc } = B;
-const TRAIT_ZH = { speed: '速度', might: '力量', knowledge: '知识', sanity: '神志' };
+const TRAIT_ZH = { speed: 'Speed', might: 'Might', knowledge: 'Knowl.', sanity: 'Sanity' };
 const FRESH_SECS = 45;  // a roll older than this when a phone first sees it (phone was asleep) is not thrown again
 let seen = null, seenCode = null, queue = [], showing = false, sending = false;
 
@@ -39,17 +39,17 @@ function myTraits(){
     .filter(t => typeof t.v === 'number' && t.v > 0);
 }
 function open(){
-  if (!B.gameCode()){ B.toast('先加入这局'); return; }
+  if (!B.gameCode()){ B.toast('Join the game first'); return; }
   close();
   const traits = myTraits();
   const el = document.createElement('div');
   el.id = 'dicePick'; el.className = 'dpick';
-  el.innerHTML = `<div class="dpanel" role="dialog" aria-label="掷骰">
-    <div class="dhead"><div><h3>掷骰</h3><small>全桌的手机都会看到这次掷骰。每颗骰子 0、1、2 各占三分之一。</small></div><button class="close" data-x type="button">×</button></div>
-    ${traits.length ? `<h4>按我的数值掷</h4><div class="dtraits">${traits.map(t => `<button type="button" data-n="${Math.min(8, t.v)}" data-t="${t.k}"><b>${TRAIT_ZH[t.k]}</b><span>${Math.min(8, t.v)} 颗</span></button>`).join('')}</div>` : ''}
-    <h4>掷几颗</h4>
+  el.innerHTML = `<div class="dpanel" role="dialog" aria-label="Roll dice">
+    <div class="dhead"><div><h3>Roll dice</h3><small>Every phone at the table sees this roll. Each die is 0, 1 or 2, one third each.</small></div><button class="close" data-x type="button">×</button></div>
+    ${traits.length ? `<h4>Roll my trait</h4><div class="dtraits">${traits.map(t => `<button type="button" data-n="${Math.min(8, t.v)}" data-t="${t.k}"><b>${TRAIT_ZH[t.k]}</b><span>${Math.min(8, t.v)} dice</span></button>`).join('')}</div>` : ''}
+    <h4>How many dice</h4>
     <div class="dcount">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div>
-    <p class="tnote">数值超过 8 也只掷 8 颗（规则上限）。</p>
+    <p class="tnote">A trait above 8 still rolls only 8 dice (rule limit).</p>
     ${historyHtml()}
   </div>`;
   document.body.appendChild(el);
@@ -61,7 +61,7 @@ function close(){ const el = $('#dicePick'); if (el) el.remove(); }
 function historyHtml(){
   const st = window.BGMDice.lastRolls || [];
   if (!st.length) return '';
-  return `<h4>最近的掷骰</h4><div class="dhist">${st.slice(-5).reverse().map(r =>
+  return `<h4>Recent rolls</h4><div class="dhist">${st.slice(-5).reverse().map(r =>
     `<div><span>${esc(r.who)}${r.trait ? ' · ' + TRAIT_ZH[r.trait] : ''}</span><b>${r.total}</b><small>${r.faces.join(' ')}</small></div>`).join('')}</div>`;
 }
 async function send(n, trait){
@@ -92,11 +92,11 @@ function next(){
 function throwDice(r){
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('div');
-  el.className = 'dthrow'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${r.who} 掷骰`);
-  const label = `${esc(r.who)} 掷 ${r.faces.length} 颗${r.trait ? ' · ' + TRAIT_ZH[r.trait] : ''}`;
+  el.className = 'dthrow'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${r.who} rolls`);
+  const label = `${esc(r.who)} rolls ${r.faces.length} ${r.faces.length === 1 ? 'die' : 'dice'}${r.trait ? ' · ' + TRAIT_ZH[r.trait] : ''}`;
   el.innerHTML = `<div class="dwho">${label}</div>
     <div class="dstage">${r.faces.map((v, i) => `<div class="dslot"><div class="dmove" data-i="${i}"><div class="die" data-i="${i}">${FACES.map(([c, fv]) => `<div class="dface ${c}">${pips(fv)}</div>`).join('')}</div></div><div class="dshadow" data-i="${i}"></div></div>`).join('')}</div>
-    <div class="dres"><div class="dtotal">${r.total}</div><div class="dsum">${r.faces.join(' + ')}</div><div class="dtap">点一下关掉</div></div>`;
+    <div class="dres"><div class="dtotal">${r.total}</div><div class="dsum">${r.faces.join(' + ')}</div><div class="dtap">Tap to close</div></div>`;
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('on'));
 
