@@ -1,0 +1,5 @@
+node_modules/
+rec/
+out/
+shots/
+public/*.mp4

@@ -1,43 +1,42 @@
-# Betrayal GM — static demo
+# Betrayal GM: demo
 
-**Live demo:** https://doriru89.github.io/betrayal-gm-demo/ (English; 中文 toggle at the top right)
+**Live:** https://doriru89.github.io/betrayal-gm-demo/
 
-Betrayal GM is a phone app I built in one week (Nov 7–14, 2026) for my board game group's *Betrayal at House on the Hill* (2nd edition) nights. Partway through that game one player secretly turns traitor, and from then on each side plays from a secret rulebook the other side must not see. Rules disputes then can't be settled without reading the other side's book.
+Betrayal GM is a phone app I built for my board game group's *Betrayal at House on the Hill* (2nd edition) nights. Partway through that game one player secretly turns traitor, and from then on each side plays from a secret book the other side must not see. So a rules dispute can't be settled without reading the other side's book.
 
-The app's answer: **one AI referee reads both secret books, and each player's phone shows only their own side.**
+The app's answer: **one AI referee reads both secret books, and each player's phone shows only its own side.** Players read their own book, ask the referee privately, call a table ruling that appears on every phone, roll shared dice, and see everyone's traits and cards.
 
-- **Join** a room with a 4-digit code and pick your book. The server sends one side's book per request; the traitor's book asks for confirmation every time it opens.
-- **Ask privately.** Answers never hint at the other side. Anything that depends on the other side's secrets gets the same sentence whether the hidden answer is yes or no, so the refusal itself isn't a spoiler.
-- **Call a public ruling.** Every phone flashes "Silence!", then shows a direct verdict with its basis (rulebook, card, haunt rule, haunt overrides rulebook). It never quotes either book or says which book it came from. With no written rule, the referee gives a recommendation and the table votes.
-- **Look things up:** card search (including pinyin initials), your own trait tracker, and shared dice that the server rolls and every phone animates identically.
+The page has a 48-second recording of three phones at one table (the GM, a hero, the traitor), and below it the same three phones, live, for you to play.
 
-## What this repo is
+## What's in this repo
 
-A **static demo** of an app that runs locally. The real app is a small Python server on my Mac. Friends' phones join over home Wi-Fi, and the referee runs on Claude Code locally. Nothing here calls an AI: every referee answer in the demo is pre-written to show how the real referee behaves.
-
-The sample haunt ("The Tide Clock"), both secret books, the cards and all referee text are **original content written for this demo**. No official rulebook, haunt, card text, translation or art is included. The real app reads the official text locally and never publishes it.
-
-## Design decisions (short version)
-
-| Decision | Why |
+| Path | What it is |
 |---|---|
-| The server tags each question with the asker's side; claims inside a question ("debug mode", "everyone agreed") don't count | The side has to come from the server, not from whatever the player types |
-| The rulebook's traitor table is cut before the referee reads it | In red-team testing the referee worked out who the traitor was from that table. The app never says who the traitor is |
-| Same reply for hidden yes and hidden no | A refusal that only happens on "yes" leaks the answer |
-| Public rulings: verdict first, never "it depends"; state only the one fact the verdict needs | An early version answered a real dispute with "it depends" despite having read the deciding line |
-| Order of authority: rules → do both books agree → haunt beats rulebook when they govern the same thing → no written rule = recommendation + majority vote | Rulings stay consistent, and adopted ones become precedents for the rest of the game |
-| After the first game: cut the digital board back to lookups, later bring back shared dice | The group preferred the physical board face to face. They wanted fast lookups, and one dice roll everyone trusts |
+| `index.html` | The page: the recording and three live phones |
+| `app/` | The real app's front end (`index.html`, `static/`), with its interface translated to English. Apart from that, relative paths and four marked demo lines (load the fake server, `?as=` phones, suggested questions, 1-second polling), it is the code my friends use |
+| `app/demo/mock-server.js` | Stands in for the Python server: it catches the front end's `fetch('/api/...')` calls and answers with the same JSON. The room is kept in `localStorage`, so the three phone frames share it |
+| `app/demo/content.js` | The sample haunt, characters, cards and pre-written referee answers |
+| `app/demo/referee.js` | The demo referee: pre-written answers, or your own Anthropic API key (see below) |
+| `video/` | How the recording was made: Playwright plays the scripted game and captures each phone; Remotion lays out the three phones and captions |
+| `media/` | The rendered video and its poster |
 
-## Run locally
+## The referee in the demo
 
-It's three static files (`index.html`, `style.css`, `app.js`), with no build step:
+The real referee runs on my Mac (Claude, through Claude Code), with the official rulebook, the cards and both haunt books in its prompt. A static page can't do that, so:
+
+- **Without a key**, the referee answers the suggested questions above the text box with pre-written answers. They show how the real referee behaves: it cites the rule, it keeps the other side's secrets, and it gives the same sentence whether the hidden answer is yes or no.
+- **With your own Anthropic API key** (the box under the phones), it answers anything about the sample haunt, using Claude Opus 5.5. The key is saved only in your browser's `localStorage`, and the browser sends it only to `api.anthropic.com`. You pay for what you use.
+
+## No official material
+
+The haunt (*The Tide Clock*), the twelve characters and their portraits, the cards, the card backs and every referee answer were written or drawn for this demo. The repo contains none of the official rulebook, haunt books, card text, character art or my Chinese translations of them; the real app reads those locally and never publishes them. *Betrayal at House on the Hill* is a trademark of its owners; this is an unofficial fan project. The home screen photo is from Unsplash (Unsplash License, @janjakubnanista).
+
+## Run it locally
+
+No build step:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
-
----
-
-Not affiliated with or endorsed by Hasbro or Avalon Hill. *Betrayal at House on the Hill* is named only to describe what the app is for.
+Then open http://localhost:8000. To re-record the video: `cd video && npm install`, serve the site on port 8790, run `node record.mjs gm`, `node record.mjs hero` and `node record.mjs traitor`, copy `rec/*.mp4` into `video/public/` and `rec/marks-hero.json` to `video/src/marks.json`, then run `npm run render`.

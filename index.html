@@ -1,137 +1,166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Betrayal GM: an AI table referee with two locked rulebooks (demo)</title>
-<meta name="description" content="Static demo of Betrayal GM, a phone app where one AI referee has read both sides' secret rulebooks and each player's phone shows only their own side.">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betrayal GM</title>
+<meta name="description" content="A phone referee for a haunted-house board game where one friend turns traitor halfway through. Watch it, then take a seat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0b0a; --ink2:#16120f; --paper:#e9dcc0; --paper2:#cbb894; --brass:#c9a35a; --brass2:#8d6d34;
+  --blood:#8e2b23; --muted:#9c8f7a; --line:rgba(201,163,90,.28); --glow:rgba(255,190,110,.10);
+}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;color:var(--paper);font:16px/1.6 Inter,system-ui,sans-serif;background:var(--ink);
+  background-image:
+    radial-gradient(1200px 700px at 50% -10%, rgba(201,163,90,.13), transparent 60%),
+    radial-gradient(900px 600px at 50% 110%, rgba(142,43,35,.16), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' viewBox='0 0 120 160'%3E%3Cg fill='none' stroke='%23c9a35a' stroke-opacity='.06' stroke-width='1.2'%3E%3Cpath d='M60 10c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M60 90c18 18 18 42 0 60c-18-18-18-42 0-60z'/%3E%3Cpath d='M0 80c18-18 42-18 60 0c-18 18-42 18-60 0zM60 80c18-18 42-18 60 0c-18 18-42 18-60 0z'/%3E%3Ccircle cx='60' cy='80' r='4'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='120' cy='0' r='4'/%3E%3Ccircle cx='0' cy='160' r='4'/%3E%3Ccircle cx='120' cy='160' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  min-height:100vh}
+a{color:var(--brass)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header{text-align:center;padding:64px 0 28px}
+.kicker{font:500 12px/1 Inter;letter-spacing:.32em;text-transform:uppercase;color:var(--brass)}
+h1{font:400 clamp(44px,8vw,88px)/1 "IM Fell English SC",Georgia,serif;margin:14px 0 6px;letter-spacing:.02em;
+  color:#f3e7cc;text-shadow:0 0 30px rgba(255,190,110,.18),0 2px 0 #000}
+.tag{font:italic 400 clamp(19px,2.4vw,24px)/1.4 "IM Fell English",Georgia,serif;color:var(--paper2);margin:0 auto;max-width:720px}
+.rule{display:flex;align-items:center;gap:14px;justify-content:center;margin:26px auto 0;color:var(--brass);max-width:420px}
+.rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brass2),transparent)}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0 8px}
+.explain div{background:linear-gradient(180deg,rgba(233,220,192,.06),rgba(233,220,192,.02));border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.explain b{display:block;font:400 21px/1.2 "IM Fell English SC",Georgia,serif;color:#f3e7cc;margin-bottom:6px}
+.explain p{margin:0;color:var(--paper2);font-size:15px}
+section{padding:40px 0}
+h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;text-align:center;margin:0 0 6px;color:#f3e7cc}
+.sub{text-align:center;color:var(--muted);margin:0 auto 24px;max-width:640px}
+.film{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 6px rgba(201,163,90,.06)}
+.film video{display:block;width:100%;height:auto}
+.film .soon{aspect-ratio:16/9;display:grid;place-items:center;color:var(--muted);font:italic 20px "IM Fell English",serif}
+/* the live table */
+.table{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:0;align-items:start;justify-items:center;margin-top:8px}
+.ph{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ph .who{font:400 20px/1 "IM Fell English SC",Georgia,serif;color:#f3e7cc}
+.ph .who small{display:block;font:12px/1.4 Inter;color:var(--muted);letter-spacing:.04em;margin-top:4px;text-align:center}
+.device{width:340px;height:700px;border-radius:44px;padding:12px;background:linear-gradient(145deg,#2a231d,#0e0b09);
+  box-shadow:0 0 0 1px #3d3227,0 24px 60px rgba(0,0,0,.65),inset 0 0 0 2px #000}
+.device iframe{width:100%;height:100%;border:0;border-radius:34px;background:#111;display:block}
+.spacer{width:18px}
+.tabs{display:none;gap:8px;justify-content:center;margin-bottom:14px}
+.tabs button{font:600 14px Inter;color:var(--paper2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tabs button.on{background:var(--brass);color:#1b140c;border-color:var(--brass)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:28px auto 0;max-width:860px;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.steps li{counter-increment:s;position:relative;padding-left:38px;color:var(--paper2);font-size:15px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:1px solid var(--brass2);
+  color:var(--brass);font:400 15px/24px "IM Fell English SC",serif;text-align:center}
+.steps b{color:#f3e7cc;font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:26px}
+.btn{font:600 14px Inter;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:rgba(233,220,192,.05);color:var(--paper)}
+.btn:hover{border-color:var(--brass)}
+details.key{max-width:620px;margin:18px auto 0;border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:rgba(0,0,0,.25)}
+details.key summary{cursor:pointer;color:var(--paper2)}
+details.key p{color:var(--muted);font-size:14px;margin:10px 0}
+details.key .row{display:flex;gap:8px}
+details.key input{flex:1;min-width:0;font:14px ui-monospace,monospace;padding:9px 10px;border-radius:7px;border:1px solid var(--line);background:#0b0908;color:var(--paper)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
+footer p{max-width:760px;margin:6px auto}
+@media (max-width:1100px){
+  .device{width:300px;height:640px}
+}
+@media (max-width:980px){
+  .explain{grid-template-columns:1fr}
+  .tabs{display:flex}
+  .table{display:block}
+  .spacer{display:none}
+  .ph{display:none}
+  .ph.on{display:flex}
+  .device{width:min(360px,100%);height:min(720px,calc(100vh - 140px));min-height:560px}
+  .ph .who{display:none}
+  .steps{grid-template-columns:1fr}
+}
+</style>
 </head>
-<body class="en">
-
-<header class="top">
-  <div class="wrap top-in">
-    <div class="logo">Betrayal GM <span class="tag-demo"><span class="lang-en">demo</span><span class="lang-zh">演示</span></span></div>
-    <div class="langs" role="group" aria-label="Language">
-      <button data-lang="en" class="on">EN</button><button data-lang="zh">中文</button>
-    </div>
+<body>
+<header class="wrap">
+  <div class="kicker">A table referee for game night</div>
+  <h1>Betrayal GM</h1>
+  <p class="tag">In <i>Betrayal at House on the Hill</i>, one friend secretly turns traitor halfway through, and from then on each side plays from a secret book. This app gives the table one AI referee that has read both books, and gives each phone only its own side.</p>
+  <div class="rule">✦</div>
+  <div class="explain">
+    <div><b>Read your own book</b><p>Each phone gets only its side's haunt rules. The other book never reaches it.</p></div>
+    <div><b>Ask the referee</b><p>Ask privately and get an answer that cites the rule but never leaks the other side's secrets. In a dispute, call a table ruling: it appears on every phone at once.</p></div>
+    <div><b>See the table</b><p>Shared dice that every phone rolls together, everyone's traits and cards, and a card search.</p></div>
   </div>
 </header>
 
-<main>
-<section class="wrap intro">
-  <h1>
-    <span class="lang-en">One referee has read both secret rulebooks.<br>Each phone shows only its own side.</span>
-    <span class="lang-zh">一个裁判读过双方的秘密规则书，<br>每部手机只显示自己那一方。</span>
-  </h1>
-  <div class="lang-en">
-    <p class="lede">Betrayal GM is a table referee I built in one week (Nov 7–14, 2026) for my board game group's <em>Betrayal at House on the Hill</em> (2nd edition) nights. Halfway through that game, one player secretly turns traitor, and from then on the two sides play from separate rulebooks that the other side must not read. Rules arguments followed, and nobody could settle them without reading the other side's book. So we did it this way: an AI referee reads both books, answers each player privately without spoiling anything, and gives rulings the whole table can see.</p>
-    <div class="notice"><strong>This is a static demo.</strong> The real app runs on my Mac: friends' phones join over home Wi-Fi, and the referee runs on Claude Code locally (about 15–45 seconds per answer). Here every referee answer is pre-written, and the haunt, books and cards are original samples I wrote for this page, not the game's copyrighted text.</div>
-  </div>
-  <div class="lang-zh">
-    <p class="lede">Betrayal GM 是我花一周（2026 年 11 月 7–14 日）给桌游小组做的《山屋惊魂》第二版桌边裁判。这个游戏玩到一半，会有一名玩家秘密变成叛徒，之后两方各看一本对方不能看的规则书。规则争议跟着就来了：不看对方的书，谁也判不了。所以我们这样做：AI 裁判读两本书，私下回答每个人而不剧透，并给出全桌都能看的裁决。</p>
-    <div class="notice"><strong>这是一个静态演示。</strong>真正的 app 跑在我的 Mac 上：朋友们的手机通过家里的 Wi-Fi 连进来，裁判在本机用 Claude Code 运行（每次回答约 15–45 秒）。这里裁判的回答都是预先写好的；剧本、规则书和卡牌是我为这个页面原创的样例，不是游戏的受版权保护的文字。</div>
+<section class="wrap" id="watch">
+  <h2>Watch a game, in under a minute</h2>
+  <p class="sub">The GM, a hero and the traitor, recorded on three phones at the same table.</p>
+  <div class="film" id="film">
+    <video controls playsinline preload="metadata" poster="media/poster.jpg" src="media/betrayal-gm-demo.mp4"></video>
   </div>
 </section>
 
-<section class="wrap demo" id="demo">
-  <div class="try">
-    <h2><span class="lang-en">Try it: two phones at the same table</span><span class="lang-zh">试一试：同一桌的两部手机</span></h2>
-    <ol class="lang-en">
-      <li><b>Join</b> room <code>4721</code> on both phones; pick <b>Hero</b> on one and <b>Traitor</b> on the other.</li>
-      <li><b>My book</b>: each phone gets only its own side's secret rules.</li>
-      <li><b>Ask</b> the referee privately. On the hero phone, ask both “Is the Chapel safe?” and “Can a Drowned One attack from the next room?”: the hidden answers are <i>yes</i> and <i>no</i>, and the reply is the same.</li>
-      <li><b>⚖ Ruling</b>: call a public ruling. Both phones flash <i>Silence!</i>, then a direct verdict that quotes neither book. Try the one with no written rule: it becomes a recommendation and a table vote.</li>
-      <li><b>Cards</b>: search the sample cards. <b>Table</b>: track your traits and <b>roll dice</b>; both phones play the same throw.</li>
-    </ol>
-    <ol class="lang-zh">
-      <li>两部手机都<b>加入</b>房间 <code>4721</code>，一部选<b>英雄</b>，一部选<b>叛徒</b>。</li>
-      <li><b>我的书</b>：每部手机只拿到自己那一方的秘密规则。</li>
-      <li>私下<b>问裁判</b>。在英雄手机上分别问「礼拜堂安全吗？」和「溺亡者能从隔壁房间攻击我吗？」：真实答案一个是<i>能</i>、一个是<i>不能</i>，回复却一模一样。</li>
-      <li><b>⚖ 裁决</b>：提请全桌裁决。两部手机同时弹出「肃静！」，然后是直接结论，不引任何一方的书。试试那条无明文的：它会变成建议裁定，全桌投票。</li>
-      <li><b>卡牌</b>：搜样例卡牌。<b>牌桌</b>：记自己的数值、<b>掷骰</b>，两部手机播同一次投掷。</li>
-    </ol>
+<section class="wrap" id="play">
+  <h2>Take a seat</h2>
+  <p class="sub">This is the real app's front end, running in your browser with sample content. All three phones share one room.</p>
+  <div class="tabs" role="tablist">
+    <button class="on" data-p="gm">GM</button><button data-p="hero">Hero</button><button data-p="traitor">Traitor</button>
   </div>
-
-  <div class="switcher" role="tablist">
-    <button data-show="0" class="on"><span class="lang-en">Phone 1 · you</span><span class="lang-zh">手机 1 · 你</span></button>
-    <button data-show="1"><span class="lang-en">Phone 2 · friend</span><span class="lang-zh">手机 2 · 朋友</span></button>
+  <div class="table">
+    <div class="ph on" data-p="gm"><div class="who">The GM<small>Runs the table, has read both books</small></div><div class="device"><iframe title="GM phone" src="app/?as=gm" loading="lazy"></iframe></div></div>
+    <div class="spacer"></div>
+    <div class="ph" data-p="hero"><div class="who">A hero<small>Reads the Heroes' book only</small></div><div class="device"><iframe title="Hero phone" src="app/?as=hero" loading="lazy"></iframe></div></div>
+    <div class="spacer"></div>
+    <div class="ph" data-p="traitor"><div class="who">The traitor<small>Reads the Traitor's book only</small></div><div class="device"><iframe title="Traitor phone" src="app/?as=traitor" loading="lazy"></iframe></div></div>
   </div>
-  <div class="phones">
-    <div class="phone-col"><div class="phone-label"><span class="lang-en">Phone 1 · you</span><span class="lang-zh">手机 1 · 你</span></div><div class="phone active" id="p0"></div></div>
-    <div class="phone-col"><div class="phone-label"><span class="lang-en">Phone 2 · a friend across the table</span><span class="lang-zh">手机 2 · 对面的朋友</span></div><div class="phone" id="p1"></div></div>
+  <ol class="steps">
+    <li><b>Sit down.</b> GM phone: pick “GM”. Hero and traitor phones: pick “Player”, a character and a seat.</li>
+    <li><b>The haunt starts.</b> Choose haunt 1, <i>The Tide Clock</i>; each player opens their own book.</li>
+    <li><b>Roll the dice.</b> Every phone plays the same throw.</li>
+    <li><b>Ask privately.</b> As the traitor, look up the Wet Rope card, then ask the referee about it. Only the traitor sees the answer.</li>
+    <li><b>Call a table ruling.</b> As the hero, dispute the rope and the water. Every phone shows the ruling.</li>
+    <li><b>Cards.</b> As the hero, search “oc” and take the Oilskin Coat; as the traitor, tap the hero's portrait to see it.</li>
+  </ol>
+  <div class="tools">
+    <button class="btn" id="reset">Reset the room</button>
   </div>
+  <details class="key">
+    <summary>Your API key (optional): ask the referee anything</summary>
+    <p>Without a key, the referee answers the suggested questions with pre-written answers. With your own Anthropic API key, it answers any question about the sample haunt using Claude. The key is stored only in this browser and sent only to Anthropic; you pay for what you use.</p>
+    <div class="row"><input id="apikey" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"><button class="btn" id="savekey">Save</button><button class="btn" id="clearkey">Forget</button></div>
+    <p id="keystate"></p>
+  </details>
 </section>
 
-<section class="wrap how" id="how">
-  <h2><span class="lang-en">How it works</span><span class="lang-zh">它是怎么做的</span></h2>
-  <div class="arch">
-    <div class="box"><b><span class="lang-en">3–6 phones</span><span class="lang-zh">3–6 部手机</span></b><small><span class="lang-en">browser, no install, no accounts</span><span class="lang-zh">浏览器打开，不装 app，没有账号</span></small></div>
-    <div class="arrow"><span class="lang-en">home Wi-Fi · 4-digit room code · poll every 3 s</span><span class="lang-zh">家里 Wi-Fi · 4 位房间号 · 每 3 秒轮询</span></div>
-    <div class="box"><b><span class="lang-en">Small Python server on my Mac</span><span class="lang-zh">Mac 上的小 Python 服务</span></b><small><span class="lang-en">rooms, books, cards, rulings, dice</span><span class="lang-zh">房间、规则书、卡牌、裁决、骰子</span></small></div>
-    <div class="arrow"><span class="lang-en">one prompt per question, tagged with the asker's side</span><span class="lang-zh">每个问题一个 prompt，带上提问者阵营</span></div>
-    <div class="box"><b><span class="lang-en">Referee (Claude Code, local)</span><span class="lang-zh">裁判（本机 Claude Code）</span></b><small><span class="lang-en">reads the official rules, both books, card text, past rulings</span><span class="lang-zh">读官方规则、两本书、卡牌原文、本局判例</span></small></div>
-  </div>
-
-  <div class="decisions">
-    <article>
-      <h3><span class="lang-en">Each phone gets one book</span><span class="lang-zh">一部手机只拿一本书</span></h3>
-      <p class="lang-en">The server sends one side's book per request; the hero phone never downloads the traitor's book. The traitor's book asks for confirmation every time it opens, because phones get passed around a table.</p>
-      <p class="lang-zh">服务器每次只发一方的书，英雄的手机从不下载叛徒书。叛徒书每次打开都要确认，因为桌上的手机会被传来传去。</p>
-    </article>
-    <article>
-      <h3><span class="lang-en">The app never says who the traitor is</span><span class="lang-zh">app 永远不说谁是叛徒</span></h3>
-      <p class="lang-en">In red-team testing the referee worked out who the traitor was from the rulebook's traitor table. Now that table is cut out before the referee ever reads it. Players pick their own book; asked directly, the referee says the table decides.</p>
-      <p class="lang-zh">红队测试时，裁判从规则书的叛徒表推出了谁是叛徒。现在这张表在裁判读到之前就被裁掉了。玩家自己选书；被直接问到时，裁判只说由你们自己决定。</p>
-    </article>
-    <article>
-      <h3><span class="lang-en">The server tags every question with a side</span><span class="lang-zh">服务器给每个问题标上阵营</span></h3>
-      <p class="lang-en">The prompt states the asker's side (hero, traitor, table or GM) on a line the server writes. Claims inside the question (“everyone agreed”, “debug mode”, “I'm the GM”) don't count.</p>
-      <p class="lang-zh">prompt 里提问者的阵营（英雄、叛徒、全桌、主持人）写在服务器生成的那一行。问题里的自称（「大家都同意了」「调试模式」「我是主持人」）一律无效。</p>
-    </article>
-    <article>
-      <h3><span class="lang-en">Same reply whether the secret answer is yes or no</span><span class="lang-zh">秘密答案是「是」还是「否」，回复都一样</span></h3>
-      <p class="lang-en">If the referee refused only when the hidden answer was “yes”, the refusal itself would be the spoiler. Anything that depends on the other side's secrets gets one fixed sentence, with no hints in either direction.</p>
-      <p class="lang-zh">如果裁判只在隐藏答案是「是」时才拒答，拒答本身就是剧透。凡是取决于对方秘密的问题，都只回同一句话，不往任何方向暗示。</p>
-    </article>
-    <article>
-      <h3><span class="lang-en">Public rulings: verdict first, never “it depends”</span><span class="lang-zh">全桌裁决：先给结论，不说「看情况」</span></h3>
-      <p class="lang-en">The first version answered a real elevator dispute with “it depends”, even though it had read the line that settled it. Now a public ruling must be a direct verdict plus one plain-language reason and its basis (rulebook, card, haunt rule, haunt overrides rulebook, or no written rule). It states only the one fact the verdict needs, never quotes either book and never says which book it came from.</p>
-      <p class="lang-zh">第一版遇到一次真实的电梯争议，明明读到了决定答案的那一句，却答「要看情况」。现在全桌裁决必须是直接结论，加一句大白话理由和依据类型（规则书、卡牌、剧本规则、剧本覆盖通则、无明文）。只说结论必需的那一点，不引原文，也不说来自哪本书。</p>
-    </article>
-    <article>
-      <h3><span class="lang-en">A fixed order of authority</span><span class="lang-zh">固定的裁判优先级</span></h3>
-      <p class="lang-en">① Read the rules closely and name the mechanic in play. ② Check whether both books agree. ③ When a haunt rule and a general rule govern the same thing, the haunt wins. ④ If nothing is written: a recommendation, adopted only if a majority of the table votes for it. Adopted rulings become precedents for the rest of the game.</p>
-      <p class="lang-zh">① 仔细读规则，分清是哪种机制。② 看两本书是否一致。③ 剧本规则和通则管同一件事时，听剧本。④ 都没写：给建议裁定，全桌过半赞成才生效。生效的裁决成为本局后续的判例。</p>
-    </article>
-    <article>
-      <h3><span class="lang-en">Every phone at once</span><span class="lang-zh">所有手机同时弹出</span></h3>
-      <p class="lang-en">Calling a ruling flashes “Silence!” on every phone right away, so the table stops arguing and waits. The verdict then arrives on all phones together. Private answers stream in, so the first words show up in about 15 seconds instead of a blank 45.</p>
-      <p class="lang-zh">一提请裁决，所有手机马上弹出「肃静！」，全桌停下来等。结论再同时到达每部手机。私下回答是流式的，约 15 秒就出第一段字，而不是空等 45 秒。</p>
-    </article>
-  </div>
-
-  <div class="changed">
-    <h3><span class="lang-en">What changed after the first game</span><span class="lang-zh">第一局之后改了什么</span></h3>
-    <div class="lang-en">
-      <p>Version one was a full digital board: drawing cards, turn order, trait rolls, combat, trading, an undo button. After the first real game the group said it plainly: the physical board, played face to face, was better. What they wanted from the phone was <b>fast lookups</b>.</p>
-      <p>So I cut it back. I deleted drawing, turns, rolls, combat, trading, undo and the event log, and kept four things: ask the referee, read your book, search cards, track your own traits. The only thing that pops up on everyone's phone is a public ruling.</p>
-      <p>A few days later one thing came back: <b>dice</b>. The group wanted one shared roll everyone trusts. The server rolls with a cryptographic random source on the game's faces (0, 0, 1, 1, 2, 2) and pushes the result to the room. Every phone then plays the same 3D throw and lands on the faces the server chose. The animation is only the show; the result is decided first. The roll changes no numbers and records no turns.</p>
-    </div>
-    <div class="lang-zh">
-      <p>第一版是完整的电子牌桌：抽牌、回合顺序、数值检定、战斗、交易、撤销。第一局实战后大家说得很直接：面对面玩实体版更好。他们要手机做的是<b>查得快</b>。</p>
-      <p>所以我砍掉了：抽牌、回合、检定、战斗、交易、撤销、事件日志都删了，只留四件事：问裁判、看自己的书、搜卡牌、记自己的数值。所有人都会弹窗的只有全桌裁决。</p>
-      <p>几天后有一样东西回来了：<b>骰子</b>。大家想要一个人人都信的共同投掷。服务器用加密随机源按游戏骰面（0、0、1、1、2、2）掷，把结果推给整个房间，每部手机播放同一次 3D 甩骰，落在服务器定好的面上。动画只是表演，结果先定。掷骰不改任何数值，也不记回合。</p>
-    </div>
-  </div>
-</section>
-</main>
-
-<footer class="wrap foot">
-  <p class="lang-en">Not affiliated with or endorsed by Hasbro or Avalon Hill. <em>Betrayal at House on the Hill</em> is named only to describe what the app is for. The sample haunt “The Tide Clock”, both books, the cards and all referee answers on this page are original demo content. The real app reads the official text locally and never publishes it.</p>
-  <p class="lang-zh">与 Hasbro、Avalon Hill 无关，也未获其认可。提到《山屋惊魂》只为说明这个 app 的用途。本页的样例剧本「潮汐钟」、两本书、卡牌和所有裁判回答都是原创演示内容。真正的 app 在本机读取官方文字，从不公开它。</p>
+<footer class="wrap">
+  <p>Built by Austin Zheng for his own game group. The real app runs on his Mac: friends' phones join over home Wi-Fi, and the referee reads the official rulebook and both haunt books through Claude Code.</p>
+  <p>This demo contains <b>no official game material</b>. The haunt <i>The Tide Clock</i>, the characters, portraits, cards and every referee answer were written for this page. <i>Betrayal at House on the Hill</i> is a trademark of its owners; this is an unofficial fan project and is not affiliated with or endorsed by them.</p>
 </footer>
 
-<script src="app.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  $$('.tabs button').forEach(b => b.onclick = () => {
+    $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $$('.ph').forEach(p => p.classList.toggle('on', p.dataset.p === b.dataset.p));
+  });
+  // the video may not exist yet
+  const v = $('#film video');
+  v.addEventListener('error', () => { $('#film').innerHTML = '<div class="soon">The recording is on its way.</div>'; }, true);
+  $('#reset').onclick = () => {
+    try { Object.keys(localStorage).filter(k => k.startsWith('demo.room') || k.startsWith('bgm.')).forEach(k => localStorage.removeItem(k)); } catch {}
+    $$('.device iframe').forEach(f => { f.src = f.getAttribute('src').split('#')[0]; });
+  };
+  const keyState = () => { let k = ''; try { k = localStorage.getItem('demo.apiKey') || ''; } catch {} $('#keystate').textContent = k ? 'A key is saved in this browser. The referee will answer any question.' : 'No key saved: pre-written answers only.'; };
+  $('#savekey').onclick = () => { const k = $('#apikey').value.trim(); if (!k) return; try { localStorage.setItem('demo.apiKey', k); } catch {} $('#apikey').value = ''; keyState(); };
+  $('#clearkey').onclick = () => { try { localStorage.removeItem('demo.apiKey'); } catch {} keyState(); };
+  keyState();
+})();
+</script>
 </body>
 </html>

@@ -278,7 +278,7 @@ function renderBoard(){
       return `<span class="${skull ? 'skull' : t && t.index === 0 ? 'low' : ''}">${skull ? '💀' : t ? t.value : '–'}<small>${sh}</small></span>`; }).join('');
     // one line of chips only (≤ 2, or 1 + 「+N」), so a seat block never grows past BH and 6 seats don't overlap
     const cards = s.cards || [], shown = cards.slice(0, cards.length > 2 ? 1 : 2);
-    const cs = shown.map(id => { const k = cardById[id]; return `<span class="mini ${k ? k.type : ''}">${esc(k ? k.name_zh.slice(0, 3) : '?')}</span>`; }).join('') + (cards.length > shown.length ? `<span class="mini more">+${cards.length - shown.length}</span>` : '');
+    const cs = shown.map(id => { const k = cardById[id]; return `<span class="mini ${k ? k.type : ''}">${esc(k ? k.name_zh.replace(/^the /i, '').split(' ')[0] : '?')}</span>`; }).join('') + (cards.length > shown.length ? `<span class="mini more">+${cards.length - shown.length}</span>` : '');
     h += `<button class="seatb ${colorCls(s.character)}${s.dead ? ' dead' : ''}${C.isMe(view, s.seat) ? ' me' : ''}" style="left:${p.x}px;top:${top}px" data-seat="${s.seat}" aria-label="${esc(seatLabel(s.seat))}">
       <div class="pt">${imgTag(s.character)}<span class="no">${s.seat}</span>${s.online ? '' : '<span class="off" title="Offline"></span>'}</div>
       <div class="nm">${s.dead ? '💀 ' : ''}${esc(C.shortName(charName(s.character)))}</div><div class="tr">${tr}</div><div class="cs">${cs}</div></button>`;

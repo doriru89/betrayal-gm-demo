@@ -123,6 +123,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:.04em;margin:0}
 .loading i{width:8px;height:8px;border-radius:50%;background:var(--candle);animation:pulse 1.2s infinite}
 .loading i:nth-child(2){animation-delay:.2s}.loading i:nth-child(3){animation-delay:.4s}
 @keyframes pulse{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.demosug{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}.demosug:empty{display:none}
+.demosug button{flex:none;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:13px;padding:7px 11px;border-radius:999px;border:1px dashed var(--candle);background:transparent;color:var(--ink);cursor:pointer}
 .composer{display:flex;gap:8px;padding:10px 12px calc(10px + var(--safe-b));border-top:1px solid var(--line);background:var(--bg2)}
 .composer textarea{flex:1;min-width:0;resize:none;min-height:48px;max-height:140px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#120e15;color:var(--ink);font:inherit;font-size:16px;line-height:1.45;outline:none}
 .composer textarea:focus{border-color:var(--candle)}
@@ -379,6 +381,7 @@ body{background:var(--bg)}
     <button data-mode="table" role="tab">Table ruling</button>
   </div>
   <div class="msgs court" id="msgs"></div>
+  <div class="demosug" id="demoSug"></div>
   <form class="composer" id="composer">
     <textarea id="q" rows="1" placeholder="e.g. Does a stunned monster still block?" enterkeyhint="send"></textarea>
     <button class="send" id="send" type="submit">Send</button>
@@ -527,7 +530,7 @@ async function showHaunt(n, s){
     </div>`;
   if (book && book.intro_zh) h += `<div class="intro">${esc(book.intro_zh)}</div>`;
   for (const sec of (book && book.sections) || []){
-    const isMonster = /怪物属性/.test(sec.heading_zh || '');
+    const isMonster = /怪物属性|monster stats/i.test(sec.heading_zh || '');
     h += `<section class="sec">${(sec.heading_zh || sec.heading_en) ? `<h2>${esc(sec.heading_zh || sec.heading_en)}${sec.heading_en ? `<small>${esc(sec.heading_en)}</small>` : ''}</h2>` : ''}`;
     for (const p of sec.paras || []){
       // differs_zh: this rule overrides a usual rule — highlighted where it stands, in the book's own order
@@ -848,7 +851,7 @@ function pickAskSide(then){
 }
 $('#chip').onclick = () => pickAskSide();
 
-const TAG_CLASS = t => /叛徒书/.test(t) ? 't-traitor' : /英雄书/.test(t) ? '' : /寡妇/.test(t) ? 't-ww' : /FAQ/i.test(t) ? 't-faq' : /无明文/.test(t) ? 't-none' : /规则书|卡牌/.test(t) ? 't-core' : 't-none';
+const TAG_CLASS = t => /叛徒书|traitor/i.test(t) ? 't-traitor' : /英雄书|heroes/i.test(t) ? '' : /寡妇/.test(t) ? 't-ww' : /FAQ/i.test(t) ? 't-faq' : /无明文|no written/i.test(t) ? 't-none' : /规则书|卡牌|rulebook|card/i.test(t) ? 't-core' : 't-none';
 function renderAnswer(text){
   return esc(text)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -856,6 +859,7 @@ function renderAnswer(text){
 }
 // `partial`: text that already arrived before an error (D62: the 45 s cap cut it short) — kept, note + retry under it.
 function renderMsgs(pending, error, retry, partial){
+  if (window.DemoSuggest) window.DemoSuggest(mode, askCtx);  // demo only: suggested questions above the composer
   if (mode === 'table'){ renderTable(pending, error); return; }
   if (!pending && !error && live) pending = live.q;  // re-drawn mid-stream (sheet reopened, mode switched back)
   if (!history.length && !pending && !error){
@@ -1037,7 +1041,7 @@ function leaveGame(){
   clearInterval(pollTimer); renderGamebar(); renderModeSeg(); renderMsgs();
   if (routeWait){ routeWait = false; route(); }  // D59 ①: no View is coming; decide the waiting traitor-book URL now
 }
-function startPolling(){ clearInterval(pollTimer); pollGame(); pollTimer = setInterval(pollGame, 3000); }
+function startPolling(){ clearInterval(pollTimer); pollGame(); pollTimer = setInterval(pollGame, 1000); }  // demo: 1 s (the real app polls the Mac every 3 s)
 async function pollGame(){
   if (!gameCode) return;
   try { applyGame(await api(`/api/game/${gameCode}?cid=${cid}`)); }
@@ -1109,7 +1113,7 @@ function relHtml(r){
 }
 function numLabel(r){ return r.n ? `#${r.n} · ` : ''; }
 // what the ruling rests on (server: RULING_SOURCES)
-const SOURCE = {'通则':'General rules (rulebook)', '卡牌':'Card text', '剧本规则':'This haunt\'s rules', '剧本覆盖通则':'Haunt overrides the general rules (rulebook p. 17: the haunt wins in a conflict)', '无明文推断':'Not written · referee\'s inference, table votes'};
+const SOURCE = {'Rulebook':'General rules (rulebook)', 'Card':'Card text', 'Haunt rule':'This haunt\'s rules', 'Haunt overrides rulebook':'Haunt overrides the general rules (rulebook p. 17: the haunt wins in a conflict)', 'No written rule':'Not written · referee\'s inference, table votes'};
 function srcHtml(r){ return r.source ? `<span class="basisnote">Basis: <b>${esc(SOURCE[r.source] || r.source)}</b></span>` : ''; }
 // The basis label sits right in front of the one-line reason: 【通则】电梯是板块自己移动……
 function tagHtml(r){ return r.source ? `<span class="srctag">${esc(r.source)}</span>` : ''; }

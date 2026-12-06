@@ -84,7 +84,7 @@ body.ontable .fab,body.onjoin .fab{display:none}
 .seatb .tr span.low{color:#ff8b86}
 .seatb .tr span.skull{font-size:11px;line-height:1.4}
 .seatb .cs{display:flex;flex-wrap:nowrap;justify-content:center;gap:2px;margin-top:3px;max-width:92px;overflow:hidden;max-height:19px}
-.mini{display:inline-block;flex:0 0 auto;max-width:40px;padding:1px 4px;border-radius:4px;font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;color:var(--acc-ink);font-weight:600;background:#a89a86}
+.mini{display:inline-block;flex:0 0 auto;max-width:52px;text-overflow:ellipsis;padding:1px 4px;border-radius:4px;font-size:11px;line-height:1.5;white-space:nowrap;overflow:hidden;color:var(--acc-ink);font-weight:600;background:#a89a86}
 .mini.item{background:#d8c27a}.mini.event{background:#c9c25a}.mini.omen{background:#b88a5a}
 .mini.more{background:transparent;color:var(--ink2);border:1px solid var(--line)}
 /* the three piles: one big tap target each (≥ 64 px), no counts (D60) */
