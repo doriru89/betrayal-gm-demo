@@ -26,7 +26,7 @@ type Bar = { title: string; line: string; art: string };
 type Scene = { segs: Seg[]; lay: [at: number, lay: Lay][]; tag?: [at: number, text: string][]; bar?: [at: number, bar: Bar][] };
 
 const SCENES: Scene[] = [
-  { segs: [[2.3, 3.6, 1.3], [3.6, 7.6, 1], [7.6, 9.6, 1]],
+  { segs: [[2.3, 3.6, 1], [3.6, 7.6, 1], [7.6, 9.6, 1]],
     lay: [[0, 'three'], [3.45, 'hero'], [7.6, 'three']], tag: [[0, 'Picks Vivian, then seat 3']],
     bar: [[7.6, { title: 'Everyone takes a seat', line: 'Vivian sits down last: her seat fills on the other two phones.', art: 'table.jpg' }]] },
   { segs: [[m.haunt, 11.0, 2], [11.0, 12.4, 1], [12.4, 14.3, 2], [14.3, 16.6, 1], [16.6, m.book_end, 1.5]],
@@ -57,7 +57,10 @@ const STEPS: { title: string; what: string; tech: string; art?: string }[] = [
   { title: 'One ruling, every phone', what: 'Pulled into the flood, Vivian asks if she still rolls. One ruling on all three phones.', tech: 'Verdict first, never a quote from either book.' },
 ];
 
-const INTRO = 2.2, OUTRO = 1.2;
+// the title, its three views and two small lines stay ~3 s together so a first-time viewer can read them all
+const INTRO = 4.8, OUTRO = 1.2;
+// frames a layout change takes to settle (phones, labels, reel, caption)
+const MOVE = 22;
 const nf = (s: Seg) => Math.round((s[0] === s[1] ? s[3] ?? 0 : (s[1] - s[0]) / s[2]) * FPS);
 const CUT: { seg: Seg; scene: number; start: number }[] = [];
 { let t = Math.round(INTRO * FPS); SCENES.forEach((sc, i) => sc.segs.forEach(seg => { CUT.push({ seg, scene: i, start: t }); t += nf(seg); })); }
@@ -117,7 +120,7 @@ const Seqs: React.FC<{ k: Who }> = ({ k }) => {
 };
 
 const Phone: React.FC<{ k: Who; f: number; intro: number }> = ({ k, f, intro }) => {
-  const [x, y, s, o0] = [0, 1, 2, 3].map(j => smooth(f, 14, g => target(g, k)[j]));
+  const [x, y, s, o0] = [0, 1, 2, 3].map(j => smooth(f, MOVE, g => target(g, k)[j]));
   const o = o0 * intro;
   if (o < 0.01) return null;
   return (
@@ -136,7 +139,7 @@ const Phone: React.FC<{ k: Who; f: number; intro: number }> = ({ k, f, intro }) 
 
 // the phone's name above it: its view in the role colour, then the character
 const Label: React.FC<{ k: Who; f: number; intro: number; fly: number }> = ({ k, f, intro, fly }) => {
-  const [x, y, s, o] = [0, 1, 2, 3].map(j => smooth(f, 14, g => target(g, k)[j]));
+  const [x, y, s, o] = [0, 1, 2, 3].map(j => smooth(f, MOVE, g => target(g, k)[j]));
   const cx = x + (DW * s) / 2, ty = y - 62;
   // in the intro the three views leave the title and settle above their phones
   const i = ALL.indexOf(k), sx = W / 2 + (i - 1) * 470, sy = 640;
@@ -168,7 +171,7 @@ const Tag: React.FC<{ f: number }> = ({ f }) => {
 
 // the step reel: previous, current, next; the current one centred and open, the others in fog
 const Reel: React.FC<{ f: number; show: number }> = ({ f, show }) => {
-  const idx = smooth(f, 14, sceneAt);
+  const idx = smooth(f, MOVE, sceneAt);
   return (
     <div style={{ position: 'absolute', left: 900, top: 0, width: 900, height: H, opacity: show, WebkitMaskImage: 'linear-gradient(transparent 14%, #000 34%, #000 66%, transparent 86%)', maskImage: 'linear-gradient(transparent 14%, #000 34%, #000 66%, transparent 86%)' }}>
       {STEPS.map((st, i) => {
@@ -228,12 +231,13 @@ export const Demo: React.FC = () => {
   const fade = interpolate(f, [0, 10], [0, 1], { extrapolateRight: 'clamp' }) * interpolate(f, [TOTAL - 18, TOTAL - 1], [1, 0], { extrapolateLeft: 'clamp' });
   // intro: the title holds, then breaks into the three views, which settle above their phones
   const t0 = Math.round(INTRO * FPS);
-  const title = interpolate(f, [4, 16, t0 - 32, t0 - 24], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const views = interpolate(f, [24, 34], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const fly = interpolate(f, [t0 - 26, t0 - 4], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) });
-  const phonesIn = interpolate(f, [t0 - 20, t0], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const three = smooth(f, 14, g => (layAt(g) === 'three' ? 1 : 0));
-  const one = smooth(f, 14, g => { const l = layAt(g); return l !== 'three' && l !== 'title' ? 1 : 0; });
+  const title = interpolate(f, [4, 16, 96, 110], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const views = interpolate(f, [10, 20], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const fly = interpolate(f, [102, 132], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) });
+  const notes = interpolate(f, [16, 28], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const phonesIn = interpolate(f, [110, 140], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const three = smooth(f, MOVE, g => (layAt(g) === 'three' ? 1 : 0));
+  const one = smooth(f, MOVE, g => { const l = layAt(g); return l !== 'three' && l !== 'title' ? 1 : 0; });
   return (
     <AbsoluteFill style={{ background: C.ink, backgroundImage: 'radial-gradient(1300px 700px at 50% -10%, rgba(232,225,213,.05), transparent 60%), radial-gradient(1200px 650px at 50% 115%, rgba(122,46,42,.2), transparent 60%)', opacity: fade, overflow: 'hidden' }}>
       <Fog f={f} />
@@ -244,6 +248,10 @@ export const Demo: React.FC = () => {
       <CaptionBar f={f} show={three * (f < t0 ? 0 : 1)} />
       {title > 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: 420, textAlign: 'center', opacity: title, transform: `translateY(${(1 - title) * 14}px)` }}>
         <div style={{ fontFamily: FELL, fontSize: 104, color: '#f1eadc', lineHeight: 1.05 }}>Each phone is one identity.</div>
+      </div>}
+      {title > 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: 730, textAlign: 'center', opacity: Math.min(title, notes), fontFamily: SPECTRAL, fontSize: 28, lineHeight: 1.6, color: C.bone2 }}>
+        <div>Friends’ phones join one room on the host’s Mac, over home Wi-Fi.</div>
+        <div>Each phone keeps its own seat and asks only for its own side’s book.</div>
       </div>}
     </AbsoluteFill>
   );
