@@ -42,32 +42,12 @@ h1{font:400 clamp(46px,8vw,92px)/1 "IM Fell English SC",Georgia,serif;margin:14p
 .btn.main:hover{background:var(--blood-deep);border-color:var(--blood)}
 .btn:not(.main):hover{color:var(--bone);border-color:var(--bone2)}
 .btn:focus-visible{outline:1px solid var(--bone);outline-offset:4px}
-.face{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1.5px currentColor}
-.mono{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px currentColor;font:400 13px/1 "IM Fell English SC",serif}
-.r-gm{color:var(--gm)} .r-hero{color:var(--hero)} .r-traitor{color:var(--traitor)}
-section{padding:26px 0 40px}
+section.wrap{padding:26px 16px 40px}
 h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0 0 6px;color:#f1eadc}
 .sub{color:var(--muted);margin:0 0 20px}
-.watch{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:26px;align-items:start}
-.film{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.65);position:sticky;top:16px}
+.film{max-width:1120px;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.65)}
 .film video{display:block;width:100%;height:auto}
-.reel{position:relative;overflow:hidden;height:420px;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
-.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;transition:transform .7s cubic-bezier(.22,1,.36,1);will-change:transform}
-.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(24,21,19,.7);cursor:pointer;transition:border-color .4s,background .4s,opacity .5s,transform .5s;opacity:.12;transform:scale(.96)}
-.step.near{opacity:.5}
-.step.on{opacity:1;transform:none}
-.step:hover{border-color:rgba(232,224,210,.3)}
-.step.on{border-color:rgba(181,87,76,.65);background:var(--ink2)}
-.step .hd{display:flex;align-items:baseline;gap:10px}
-.step .n{font:400 18px/1 "IM Fell English SC",serif;color:var(--blood);min-width:16px}
-.step b{font:400 21px/1.2 "IM Fell English SC",Georgia,serif;color:#f1eadc;font-weight:400}
-.step .who{margin-left:auto;display:flex;gap:6px;flex:none}
-.step .who{gap:0}
-.step .who .face,.step .who .mono{width:22px;height:22px;margin-left:-5px;box-shadow:0 0 0 1.5px currentColor,0 0 0 3px var(--ink2);font-size:10px;background:var(--ink2)}
-.step p{margin:6px 0 0;color:var(--bone2);font-size:14.5px}
-.step .tech{margin-top:8px;font-size:14px;color:var(--bone);border-left:2px solid var(--blood);padding-left:10px}
-.step .tech:before{content:"Under the hood: ";font-style:italic;color:var(--muted)}
-.step:not(.on) .tech{display:none}
+#watch h2,#watch .sub{text-align:center}
 .rules{max-width:1000px;margin:0 auto}
 .rules h2{margin-bottom:6px}
 .rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px 40px;padding:22px 0;border-top:1px solid var(--line)}
@@ -79,7 +59,6 @@ h2{font:400 clamp(28px,4vw,40px)/1.1 "IM Fell English SC",Georgia,serif;margin:0
 .mid{text-align:center;margin-top:30px}
 footer{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 50px;color:var(--muted);font-size:13.5px;text-align:center}
 footer p{max-width:760px;margin:6px auto}
-@media (max-width:960px){ .watch{grid-template-columns:1fr} .film{position:static} }
 .fog{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .fog i{position:absolute;left:-30%;width:160%;height:55%;bottom:-12%;filter:blur(38px);opacity:.16;
   background:radial-gradient(40% 60% at 20% 60%,#9aa3a8,transparent 70%),radial-gradient(35% 50% at 60% 70%,#7f878c,transparent 70%),radial-gradient(30% 45% at 90% 55%,#a9b0b3,transparent 70%);
@@ -111,11 +90,8 @@ header,section,footer{position:relative;z-index:1}
 
 <section class="wrap" id="watch">
   <h2>One game, seven steps</h2>
-  <p class="sub">Three phones at one table, recorded. Tap a step to jump to it.</p>
-  <div class="watch">
-    <div class="film"><video id="vid" controls playsinline preload="metadata" poster="media/poster.jpg" src="media/betrayal-gm-demo.mp4"></video></div>
-    <div class="reel" id="reel"><ol class="steps" id="steps"></ol></div>
-  </div>
+  <p class="sub">Three phones at one table, recorded.</p>
+  <div class="film"><video controls playsinline preload="metadata" poster="media/poster.jpg" src="media/betrayal-gm-demo.mp4"></video></div>
   <div class="mid"><a class="btn main" href="play.html">Try the live demo: three phones, one room</a></div>
 </section>
 <section class="wrap rules" id="rules">
@@ -134,25 +110,6 @@ header,section,footer{position:relative;z-index:1}
 </footer>
 <script>
 (() => {
-  // t = where the step starts in the video (seconds); who = phones that matter in that step
-  const STEPS = [{"t": 0.5, "title": "Everyone takes a seat", "who": ["gm", "hero", "traitor"], "what": "One phone is the GM; each player picks a character and the seat they sit in.", "tech": "Each phone is one identity. The server never records who is on which side."}, {"t": 7.03, "title": "The haunt begins", "who": ["hero", "traitor"], "what": "Each player opens only their own side’s secret book.", "tech": "The server sends one side’s book per request; the other never reaches the phone."}, {"t": 12.83, "title": "One roll, every phone", "who": ["gm", "hero", "traitor"], "what": "A hero rolls four dice; every phone plays the same throw.", "tech": "Rolled once on the server, so nobody can quietly re-roll."}, {"t": 16.87, "title": "The traitor plots in private", "who": ["traitor"], "what": "Can the Wet Rope drag Vivian into the flood? Only the traitor sees the answer.", "tech": "The referee reads both books but never leaks the other side’s secrets."}, {"t": 22.83, "title": "Vivian checks her new card", "who": ["hero"], "what": "Not sure what it does, she types “oc”, finds the Oilskin Coat and keeps it.", "tech": "Search matches names and initials."}, {"t": 30.1, "title": "The traitor sizes her up", "who": ["traitor"], "what": "He taps Vivian’s portrait to see her traits and cards before he attacks.", "tech": "Traits and cards are shared table state."}, {"t": 34.23, "title": "A table ruling, on every phone", "who": ["gm", "hero", "traitor"], "what": "Pulled into the flood, Vivian asks if she still rolls. “Silence!”, then one ruling on all three phones.", "tech": "Verdict first, never “it depends”, and it quotes neither book."}];
-  const C = { gm: 'var(--gm)', hero: 'var(--hero)', traitor: 'var(--traitor)' };
-  const F = { hero: 'vivian_lopez', traitor: 'professor_longfellow' }, N = { gm: 'The GM', hero: 'Vivian (hero)', traitor: 'Longfellow (traitor)' };
-  const ol = document.getElementById('steps'), v = document.getElementById('vid');
-  ol.innerHTML = STEPS.map((s, i) => `<li class="step" data-i="${i}"><div class="hd"><span class="n">${i + 1}</span><b>${s.title}</b><span class="who" aria-label="${s.who.map(w => N[w]).join(', ')}">${s.who.map(w => w === 'gm' ? `<i class="mono" style="color:${C[w]}" title="${N[w]}">GM</i>` : `<img class="face" style="color:${C[w]}" src="media/faces/${F[w]}.png" alt="" title="${N[w]}">`).join('')}</span></div><p>${s.what}</p><div class="tech">${s.tech}</div></li>`).join('');
-  const items = [...ol.children];
-  // three steps in view: the one playing, centred, with the previous and the next one either side
-  const reel = document.getElementById('reel'), film = document.querySelector('.film');
-  let cur = -1;
-  const centre = () => { const el = items[cur]; if (!el) return; ol.style.transform = `translateY(${Math.round(reel.clientHeight / 2 - el.offsetTop - el.offsetHeight / 2)}px)`; };
-  const mark = () => { const t = v.currentTime; let k = 0; STEPS.forEach((s, i) => { if (t >= s.t - 0.05) k = i; });
-    if (k === cur) return; cur = k;
-    items.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('near', Math.abs(i - k) === 1); });
-    requestAnimationFrame(centre); };
-  const fit = () => { reel.style.height = (innerWidth > 960 ? Math.max(380, film.offsetHeight) : 400) + 'px'; centre(); };
-  new ResizeObserver(fit).observe(film); addEventListener('resize', fit);
-  items.forEach(el => el.onclick = () => { v.currentTime = STEPS[+el.dataset.i].t; v.play().catch(() => {}); mark(); });
-  v.addEventListener('timeupdate', mark); mark();
   // a faint candle at the pointer: it warms the background only, never the text
   const cd = document.querySelector('.candle'); let raf = 0, px = 0, py = 0;
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; px = e.clientX; py = e.clientY;

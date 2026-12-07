@@ -10,103 +10,94 @@ import tapsTraitor from './taps-traitor.json';
 const { fontFamily: FELL } = loadFell();
 const { fontFamily: SPECTRAL } = loadSpectral();
 export const FPS = 30;
+export const W = 1920, H = 1080;
 
 type Who = 'gm' | 'hero' | 'traitor';
 const ALL: Who[] = ['gm', 'hero', 'traitor'];
 const TAPS: Record<Who, number[][]> = { gm: tapsGm, hero: tapsHero, traitor: tapsTraitor };
 const m = marks as Record<string, number>;
-// a segment is a slice of the recordings (seconds; every phone was recorded on the same script clock) played at one speed:
-// clicks people need to see run at 1x, transitions faster, results hold at 1x
-type Seg = [from: number, to: number, rate: number];
-// the card that explains the moment: beside the one phone that matters (covering a dimmed one), or low and wide when all three matter
-type Card = { at: number; n: number; title: string; line: string; art: string; who?: 'hero' | 'traitor' };
-// cam: the camera leans in on one phone (or between hero and traitor); none = all three
-type Cam = { k: Who | 'pair'; y: number; s: number; side: 'left' | 'right' };
-type Scene = { segs: Seg[]; lit: Who[]; lit2?: Who[]; lit2At?: number; cam?: Cam; camUntil?: number; cards: Card[] };
+
+// A segment is a slice of the recordings (seconds; every phone was recorded on the same script clock) played at one speed.
+// A hold (from === to) freezes that moment for `hold` seconds.
+type Seg = [from: number, to: number, rate: number, hold?: number];
+// Layout: one phone large on the left with the step reel, or all three phones across the screen with a caption bar.
+type Lay = 'three' | Who;
+type Bar = { title: string; line: string; art: string };
+type Scene = { segs: Seg[]; lay: [at: number, lay: Lay][]; tag?: [at: number, text: string][]; bar?: [at: number, bar: Bar][] };
 
 const SCENES: Scene[] = [
-  { segs: [[m.seat - 0.2, m.seated, 1], [m.seated, m.haunt, 3]], lit: ALL,
-    cards: [{ at: 0, n: 1, title: 'Everyone takes a seat', line: 'Each friend joins on their own phone: one is the GM, the others pick a character and a seat.', art: 'table_bg.jpg' }] },
-  { segs: [[m.haunt, m.book_open, 3], [m.book_open, m.book_end, 1]], lit: ['hero', 'traitor'], cam: { k: 'pair', y: 0.4, s: 1.25, side: 'right' },
-    cards: [{ at: 0, n: 2, title: 'The haunt begins', line: 'One player has secretly turned traitor. Each side reads only its own secret book.', art: 'back_omen.png' }] },
-  { segs: [[m.dice - 0.2, m.dice_thrown + 0.3, 1], [m.dice_thrown + 0.3, m.dice_land - 0.3, 2], [m.dice_land - 0.3, m.dice_end, 1]], lit: ALL,
-    cards: [{ at: 0, n: 3, title: 'One roll, every phone', line: 'Vivian rolls the dice; all three phones show the same throw.', art: 'back_event.png' }] },
-  { segs: [[m.traitor_card, m.traitor_ask, 3], [m.traitor_ask, m.traitor_ask_end - 1.2, 2], [m.traitor_ask_end - 1.2, m.traitor_ask_end, 1]], lit: ['traitor'],
-    cam: { k: 'traitor', y: 0.5, s: 1.6, side: 'left' },
-    cards: [{ at: 0, n: 4, who: 'traitor', title: 'Plots in private', line: 'Can his Wet Rope drag Vivian into the flood? Only his phone gets the referee’s answer.', art: 'back_item.png' }] },
-  { segs: [[m.search, m.take, 1], [m.take, m.take_end, 1]], lit: ['hero'], cam: { k: 'hero', y: 0.3, s: 1.75, side: 'right' },
-    cards: [{ at: 0, n: 5, who: 'hero', title: 'Checks her new card', line: 'Not sure what it does, she types its first letters, “oc”, and keeps it.', art: 'back_item.png' }] },
-  { segs: [[m.peek - 0.1, m.peek_end, 1]], lit: ['traitor'], cam: { k: 'traitor', y: 0.7, s: 1.65, side: 'left' },
-    cards: [{ at: 0, n: 6, who: 'traitor', title: 'Sizes her up', line: 'He taps Vivian’s portrait to check her strength before he attacks.', art: 'back_event.png' }] },
-  { segs: [[m.ruling - 0.1, m.silence - 0.1, 1.4], [m.silence - 0.1, m.silence + 1.8, 1], [m.silence + 1.8, m.verdict - 0.1, 3],
+  { segs: [[2.3, 3.6, 1.3], [3.6, 7.6, 1], [7.6, 9.6, 1]],
+    lay: [[0, 'three'], [3.45, 'hero'], [7.6, 'three']], tag: [[0, 'Picks Vivian, then seat 3']],
+    bar: [[7.6, { title: 'Everyone takes a seat', line: 'Vivian sits down last: her seat fills on the other two phones.', art: 'table.jpg' }]] },
+  { segs: [[m.haunt, 11.0, 2], [11.0, 12.4, 1], [12.4, 14.3, 2], [14.3, 16.6, 1], [16.6, m.book_end, 1.5]],
+    lay: [[0, 'hero'], [12.2, 'traitor']], tag: [[0, 'Opens the heroes’ book'], [12.2, 'Opens the traitor’s book']] },
+  { segs: [[19.4, 20.6, 3], [20.6, 21.9, 1], [21.9, m.dice_land - 0.3, 2], [m.dice_land - 0.3, m.dice_end, 1]],
+    lay: [[0, 'traitor'], [19.6, 'three']],
+    bar: [[0, { title: 'One roll, every phone', line: 'Vivian rolls once; all three phones play the same throw.', art: 'back_event.png' }]] },
+  { segs: [[25.4, m.traitor_ask, 2.5], [m.traitor_ask, m.traitor_ask_end - 1.2, 2], [m.traitor_ask_end - 1.2, m.traitor_ask_end, 1]],
+    lay: [[0, 'traitor']], tag: [[0, 'Plotting: can the Wet Rope drag Vivian into the flood?']] },
+  { segs: [[39.4, 41.3, 1], [41.3, 43.95, 0.75], [43.95, 43.95, 0, 0.8], [43.95, 45.6, 1], [45.6, m.take_end, 2]],
+    lay: [[0, 'hero']], tag: [[0, 'Not sure what her new card does']] },
+  { segs: [[m.peek - 0.6, m.peek_end, 1]],
+    lay: [[0, 'traitor']], tag: [[0, 'Should he attack her now?']] },
+  { segs: [[m.ruling - 0.1, m.silence + 0.1, 1], [m.silence + 0.1, m.silence + 1.8, 1], [m.silence + 1.8, m.verdict - 0.1, 3],
       [m.verdict - 0.1, m.verdict + 1, 1], [m.verdict + 1, m.verdict + 3.5, 2], [m.verdict + 3.5, m.end - 0.5, 1]],
-    lit: ['hero'], lit2: ALL, lit2At: m.silence - 0.1, cam: { k: 'hero', y: 0.72, s: 1.5, side: 'right' }, camUntil: m.silence - 0.1,
-    cards: [
-      { at: 0, n: 7, who: 'hero', title: 'Calls a table ruling', line: 'Pulled into the flood, she asks: do I still roll for the water?', art: 'back_omen.png' },
-      { at: m.silence - 0.1, n: 7, title: 'Silence on every phone', line: 'The AI referee checks both secret books.', art: 'back_omen.png' },
-      { at: m.verdict, n: 7, title: 'One ruling, every phone', line: 'A straight answer that gives away neither side’s secrets.', art: 'back_omen.png' },
-    ] },
+    lay: [[0, 'hero'], [m.silence - 0.1, 'three']], tag: [[0, 'Pulled into the flood: does she still roll?']],
+    bar: [[0, { title: 'Silence on every phone', line: 'The AI referee checks both secret books.', art: 'back_omen.png' }],
+      [m.verdict - 0.1, { title: 'One ruling, every phone', line: 'Vivian asks if she still rolls. The same straight answer reaches all three phones.', art: 'back_omen.png' }]] },
 ];
-const INTRO = 0.5, OUTRO = 1.2;
-const nf = (s: Seg) => Math.round(((s[1] - s[0]) / s[2]) * FPS);
-// the cut, flattened: each segment with its scene and its first output frame
+// the reel beside a single phone: the same seven steps the page used to list
+const STEPS: { title: string; what: string; tech: string; art?: string }[] = [
+  { title: 'Everyone takes a seat', what: 'One phone is the GM; each player picks a character and the seat they sit in.', tech: 'Each phone is one identity. The server never records who is on which side.' },
+  { title: 'The haunt begins', what: 'Each player opens only their own side’s secret book.', tech: 'The server sends one side’s book per request.', art: 'back_omen.png' },
+  { title: 'One roll, every phone', what: 'Vivian rolls; every phone plays the same throw.', tech: 'Rolled once on the server.' },
+  { title: 'The traitor plots in private', what: 'Can the Wet Rope drag Vivian into the flood? Only the traitor sees the answer.', tech: 'The referee reads both books but never leaks the other side’s secrets.', art: 'back_item.png' },
+  { title: 'Vivian checks her new card', what: 'Not sure what it does, she types “oc”, finds the Oilskin Coat and keeps it.', tech: 'Search matches names and initials.', art: 'back_item.png' },
+  { title: 'The traitor sizes her up', what: 'He taps Vivian’s portrait to see her traits and cards before he attacks.', tech: 'Traits and cards are shared table state.' },
+  { title: 'One ruling, every phone', what: 'Pulled into the flood, Vivian asks if she still rolls. One ruling on all three phones.', tech: 'Verdict first, never a quote from either book.' },
+];
+
+const INTRO = 2.2, OUTRO = 1.2;
+const nf = (s: Seg) => Math.round((s[0] === s[1] ? s[3] ?? 0 : (s[1] - s[0]) / s[2]) * FPS);
 const CUT: { seg: Seg; scene: number; start: number }[] = [];
 { let t = Math.round(INTRO * FPS); SCENES.forEach((sc, i) => sc.segs.forEach(seg => { CUT.push({ seg, scene: i, start: t }); t += nf(seg); })); }
 const last = CUT[CUT.length - 1];
 export const TOTAL = last.start + nf(last.seg) + Math.round(OUTRO * FPS);
-// where each step starts in the cut (seconds), for the page's step list
-export const STEP_STARTS = SCENES.map((_, i) => +(CUT.find(c => c.scene === i)!.start / FPS).toFixed(2));
 
 // output frame -> scene and the recording time on screen
 function at(f: number) {
-  if (f < CUT[0].start) return { scene: 0, src: CUT[0].seg[0] };
-  for (let i = CUT.length - 1; i >= 0; i--) { const c = CUT[i]; if (f >= c.start) return { scene: c.scene, src: Math.min(c.seg[1], c.seg[0] + ((f - c.start) / FPS) * c.seg[2]) }; }
+  if (f < CUT[0].start) return { scene: -1, src: CUT[0].seg[0] };
+  for (let i = CUT.length - 1; i >= 0; i--) { const c = CUT[i]; if (f >= c.start) return { scene: c.scene, src: c.seg[0] === c.seg[1] ? c.seg[0] : Math.min(c.seg[1], c.seg[0] + ((f - c.start) / FPS) * c.seg[2]) }; }
   return { scene: 0, src: 0 };
 }
 // recording time -> output frame (null when that moment was cut)
-const frameOf = (src: number) => { for (const c of CUT) if (src >= c.seg[0] && src < c.seg[1]) return c.start + ((src - c.seg[0]) / c.seg[2]) * FPS; return null; };
-const litAt = (f: number, k: Who) => { const { scene, src } = at(f); const s = SCENES[scene]; return (s.lit2 && src >= (s.lit2At ?? 0) ? s.lit2 : s.lit).includes(k) ? 1 : 0; };
-const camOf = (f: number) => { const { scene, src } = at(f); const s = SCENES[scene]; return s.cam && (s.camUntil === undefined || src < s.camUntil) ? s.cam : null; };
-const cardAt = (f: number) => { const { scene, src } = at(f); let c = SCENES[scene].cards[0]; SCENES[scene].cards.forEach(x => { if (src >= x.at) c = x; }); return c; };
-// changes ease over the last few frames: the share of recent frames already in the new state
-const eased = (f: number, n: number, same: (g: number) => number) => { let a = 0; for (let g = f - n + 1; g <= f; g++) a += same(Math.max(0, g)); return a / n; };
+const frameOf = (src: number) => { for (const c of CUT) if (c.seg[0] !== c.seg[1] && src >= c.seg[0] && src < c.seg[1]) return c.start + ((src - c.seg[0]) / c.seg[2]) * FPS; return null; };
+const pick = <T,>(xs: [number, T][] | undefined, src: number) => { if (!xs) return undefined; let v: T | undefined; xs.forEach(([a, x]) => { if (src >= a) v = x; }); return v; };
+const layAt = (f: number): Lay | 'title' => { const { scene, src } = at(f); return scene < 0 ? 'title' : pick(SCENES[scene].lay, src)!; };
+const sceneAt = (f: number) => Math.max(0, at(f).scene);
+// a change eases in over the last n frames: the average of their values, averaged once more for a soft start and stop
+const smooth = (f: number, n: number, v: (g: number) => number) => {
+  const a = (g: number) => { let s = 0; for (let h = g - n + 1; h <= g; h++) s += v(Math.max(0, h)); return s / n; };
+  let s = 0; for (let g = f - 5; g <= f; g++) s += a(Math.max(0, g)); return s / 6;
+};
 
-const C = { ink: '#0E0C0B', ink2: '#15120f', bone: '#E8E1D5', bone2: '#C9C0B3', muted: '#9A9087', gm: '#D9CBB0', hero: '#8FA8C8', traitor: '#C9786B', blood: '#B5574C' };
-const PH_W = 390, PH_H = 844, BEZ = 11, GAP = 34;
-export const W = 1400, H = 1080;
-const TOP = 18, SCREEN_Y = TOP + 57 + 12 + BEZ;
-const PX: Record<Who | 'pair', number> = { gm: 0, hero: 0, traitor: 0, pair: 0 };
-{ const left = (W - (3 * (PH_W + BEZ * 2) + 2 * GAP)) / 2; ALL.forEach((k, i) => { PX[k] = left + (PH_W + BEZ * 2) / 2 + i * (PH_W + BEZ * 2 + GAP); }); PX.pair = (PX.hero + PX.traitor) / 2; }
-// with a side card, the phone sits off-centre so the card can lie beside it
-const camTarget = (f: number) => { const c = camOf(f); if (!c) return [W / 2, H / 2, 1];
-  const vx = c.k === 'pair' ? W / 2 : c.side === 'right' ? 470 : W - 470;
-  return [PX[c.k] - (vx - W / 2) / c.s, SCREEN_Y + PH_H * c.y, c.s]; };
+const C = { ink: '#0E0C0B', ink2: '#181513', bone: '#E8E1D5', bone2: '#C9C0B3', muted: '#9A9087', gm: '#D9CBB0', hero: '#8FA8C8', traitor: '#C9786B', blood: '#B5574C', line: 'rgba(232,225,213,.12)' };
+const PH_W = 390, PH_H = 844, BEZ = 11, DW = PH_W + BEZ * 2, DH = PH_H + BEZ * 2;
+// where each phone sits: in a row of three (big), alone on the left, or hidden in the fog beside its slot
+const S3 = 1.15, G3 = 80, X3 = (W - (3 * DW * S3 + 2 * G3)) / 2, Y3 = 78;
+const S1 = 0.97, X1 = 260, Y1 = 96;
+const slot = (i: number) => ({ x: X3 + i * (DW * S3 + G3), y: Y3, s: S3 });
+const target = (f: number, k: Who) => {
+  const l = layAt(f), i = ALL.indexOf(k), sl = slot(i);
+  if (l === 'three' || l === 'title') return [sl.x, sl.y, sl.s, 1];
+  if (l === k) return [X1, Y1, S1, 1];
+  return [sl.x + (i - 1) * 160, sl.y + 40, sl.s * 0.92, 0];
+};
 
-const PHONES: { k: Who; label: string; sub: string }[] = [
-  { k: 'gm', label: 'The GM', sub: 'has read both books' },
-  { k: 'hero', label: 'A hero', sub: 'Vivian, Heroes’ book' },
-  { k: 'traitor', label: 'The traitor', sub: 'Longfellow, Traitor’s book' },
-];
-
-const Phone: React.FC<{ k: Who; f: number; label: string; sub: string }> = ({ k, f, label, sub }) => {
-  const lit = eased(f, 8, g => litAt(g, k));
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-      <div style={{ textAlign: 'center', opacity: interpolate(lit, [0, 1], [0.45, 1]) }}>
-        <div style={{ fontFamily: FELL, fontSize: 30, color: C[k], lineHeight: 1 }}>{label}</div>
-        <div style={{ fontFamily: SPECTRAL, fontSize: 17, color: C.muted, marginTop: 5 }}>{sub}</div>
-      </div>
-      <div style={{ width: PH_W + BEZ * 2, height: PH_H + BEZ * 2, padding: BEZ, borderRadius: 46, background: '#14110f', boxShadow: '0 0 0 1px #3a332d, 0 26px 60px rgba(0,0,0,.7)' }}>
-        <div style={{ width: PH_W, height: PH_H, borderRadius: 34, overflow: 'hidden', position: 'relative', background: '#111' }}>
-          <Seqs k={k} />
-          {TAPS[k].map(([t, x, y], i) => { const fo = frameOf(t); if (fo === null || f < fo || f > fo + 16) return null; const p = (f - fo) / 16, r = 16 + 26 * p;
-            return <div key={i} style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%',
-              border: '3px solid rgba(232,225,213,.95)', background: `rgba(232,225,213,${0.28 * (1 - p)})`, opacity: 1 - p * p }} />; })}
-          <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: interpolate(lit, [0, 1], [0.66, 0]) }} />
-        </div>
-      </div>
-    </div>
-  );
+const ROLE: Record<Who, { view: string; name: string; face?: string }> = {
+  gm: { view: 'Game Master’s view', name: 'reads both books' },
+  hero: { view: 'Heroes’ view', name: 'Vivian', face: 'vivian_lopez.png' },
+  traitor: { view: 'Traitor’s view', name: 'Longfellow', face: 'professor_longfellow.png' },
 };
 
 // every segment plays its own slice of this phone's recording; the intro and outro hold a still frame
@@ -117,7 +108,7 @@ const Seqs: React.FC<{ k: Who }> = ({ k }) => {
       <Sequence durationInFrames={CUT[0].start}><OffthreadVideo src={src} startFrom={Math.round(CUT[0].seg[0] * FPS)} playbackRate={0.0001} muted /></Sequence>
       {CUT.map((c, i) => (
         <Sequence key={i} from={c.start} durationInFrames={nf(c.seg)}>
-          <OffthreadVideo src={src} startFrom={Math.round(c.seg[0] * FPS)} playbackRate={c.seg[2]} muted />
+          <OffthreadVideo src={src} startFrom={Math.round(c.seg[0] * FPS)} playbackRate={c.seg[0] === c.seg[1] ? 0.0001 : c.seg[2]} muted />
         </Sequence>
       ))}
       <Sequence from={last.start + nf(last.seg)}><OffthreadVideo src={src} startFrom={Math.round(last.seg[1] * FPS) - 2} playbackRate={0.0001} muted /></Sequence>
@@ -125,63 +116,135 @@ const Seqs: React.FC<{ k: Who }> = ({ k }) => {
   );
 };
 
-const FACE = { hero: 'vivian_lopez.png', traitor: 'professor_longfellow.png' };
-const WHO = { hero: 'Vivian, a hero', traitor: 'Longfellow, the traitor' };
-// the side card: the game's own card back as its header, the player's portrait where art meets text
-const SideCard: React.FC<{ c: Card; side: 'left' | 'right' }> = ({ c, side }) => (
-  <div style={{ position: 'absolute', top: 250, [side === 'right' ? 'left' : 'right']: 820, width: 470, borderRadius: 18, overflow: 'hidden', background: C.ink2,
-    transform: `rotate(${side === 'right' ? -1.5 : 1.5}deg)`, boxShadow: '0 40px 80px rgba(0,0,0,.75), 0 0 0 1px #3a332d' } as React.CSSProperties}>
-    <div style={{ height: 230, position: 'relative', overflow: 'hidden' }}>
-      <Img src={staticFile(`art/${c.art}`)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 38%' }} />
-      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(transparent 40%, ${C.ink2})` }} />
-    </div>
-    {c.who && <Img src={staticFile(`art/${FACE[c.who]}`)} style={{ position: 'absolute', left: 36, top: 180, width: 96, height: 96, borderRadius: '50%', objectFit: 'cover', boxShadow: `0 0 0 3px ${C[c.who]}, 0 0 0 7px ${C.ink2}` }} />}
-    <div style={{ padding: c.who ? '66px 38px 34px' : '10px 38px 34px' }}>
-      {c.who && <div style={{ fontFamily: FELL, fontSize: 23, color: C[c.who] }}>{WHO[c.who]}</div>}
-      <div style={{ fontFamily: FELL, fontSize: 46, lineHeight: 1.1, color: '#f1eadc', margin: '10px 0 14px' }}>{c.title}</div>
-      <div style={{ fontFamily: SPECTRAL, fontSize: 27, lineHeight: 1.45, color: C.bone2 }}>{c.line}</div>
-      <div style={{ fontFamily: SPECTRAL, fontStyle: 'italic', fontSize: 21, color: C.muted, marginTop: 20 }}>{c.n} of 7</div>
-    </div>
-  </div>
-);
-// the low card, when all three phones matter: same parts, laid out wide across the phones' feet
-const LowCard: React.FC<{ c: Card }> = ({ c }) => (
-  <div style={{ position: 'absolute', left: (W - 900) / 2, bottom: 26, width: 900, height: 150, borderRadius: 16, overflow: 'hidden', background: C.ink2, display: 'flex',
-    boxShadow: '0 30px 70px rgba(0,0,0,.8), 0 0 0 1px #3a332d' }}>
-    <div style={{ width: 190, position: 'relative', flex: 'none' }}>
-      <Img src={staticFile(`art/${c.art}`)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 38%' }} />
-      <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(90deg, transparent 45%, ${C.ink2})` }} />
-    </div>
-    <div style={{ padding: '22px 32px 0 18px', flex: 1 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
-        <div style={{ fontFamily: FELL, fontSize: 40, lineHeight: 1.1, color: '#f1eadc' }}>{c.title}</div>
-        <div style={{ fontFamily: SPECTRAL, fontStyle: 'italic', fontSize: 20, color: C.muted, marginLeft: 'auto' }}>{c.n} of 7</div>
+const Phone: React.FC<{ k: Who; f: number; intro: number }> = ({ k, f, intro }) => {
+  const [x, y, s, o0] = [0, 1, 2, 3].map(j => smooth(f, 14, g => target(g, k)[j]));
+  const o = o0 * intro;
+  if (o < 0.01) return null;
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, width: DW, height: DH, transformOrigin: '0 0', transform: `scale(${s})`, opacity: o, filter: o < 0.98 ? `blur(${(1 - o) * 14}px)` : undefined }}>
+      <div style={{ width: DW, height: DH, padding: BEZ, boxSizing: 'border-box', borderRadius: 46, background: '#14110f', boxShadow: '0 0 0 1px #3a332d, 0 30px 70px rgba(0,0,0,.75)' }}>
+        <div style={{ width: PH_W, height: PH_H, borderRadius: 34, overflow: 'hidden', position: 'relative', background: '#111' }}>
+          <Seqs k={k} />
+          {TAPS[k].map(([t, tx, ty], i) => { const fo = frameOf(t); if (fo === null || f < fo || f > fo + 16) return null; const p = (f - fo) / 16, r = 16 + 26 * p;
+            return <div key={i} style={{ position: 'absolute', left: tx - r, top: ty - r, width: 2 * r, height: 2 * r, borderRadius: '50%',
+              border: '3px solid rgba(232,225,213,.95)', background: `rgba(232,225,213,${0.28 * (1 - p)})`, opacity: 1 - p * p }} />; })}
+        </div>
       </div>
-      <div style={{ fontFamily: SPECTRAL, fontSize: 25, lineHeight: 1.4, color: C.bone2, marginTop: 8 }}>{c.line}</div>
     </div>
-  </div>
-);
+  );
+};
+
+// the phone's name above it: its view in the role colour, then the character
+const Label: React.FC<{ k: Who; f: number; intro: number; fly: number }> = ({ k, f, intro, fly }) => {
+  const [x, y, s, o] = [0, 1, 2, 3].map(j => smooth(f, 14, g => target(g, k)[j]));
+  const cx = x + (DW * s) / 2, ty = y - 62;
+  // in the intro the three views leave the title and settle above their phones
+  const i = ALL.indexOf(k), sx = W / 2 + (i - 1) * 470, sy = 640;
+  const px = interpolate(fly, [0, 1], [sx, cx]), py = interpolate(fly, [0, 1], [sy, ty]);
+  const r = ROLE[k];
+  return (
+    <div style={{ position: 'absolute', left: px - 300, top: py, width: 600, textAlign: 'center', opacity: o * Math.min(1, intro * 1.6) }}>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12, fontFamily: FELL, fontSize: 34, color: C[k], lineHeight: 1 }}>
+        {r.face && <Img src={staticFile(`art/${r.face}`)} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', boxShadow: `0 0 0 2px ${C[k]}` }} />}
+        <span>{r.view}</span>
+        <span style={{ fontFamily: SPECTRAL, fontSize: 21, color: C.muted, marginLeft: 2 }}>{r.name}</span>
+      </div>
+    </div>
+  );
+};
+
+// one line under the single phone: why this person is doing this
+const Tag: React.FC<{ f: number }> = ({ f }) => {
+  const key = (g: number) => { const l = layAt(g); if (l === 'three' || l === 'title') return ''; const { scene, src } = at(g); return pick(SCENES[scene].tag, src) ?? ''; };
+  const text = key(f), on = smooth(f, 10, g => (key(g) === text && text ? 1 : 0));
+  if (!text || on < 0.01) return null;
+  const k = layAt(f) as Who;
+  return (
+    <div style={{ position: 'absolute', left: X1 + (DW * S1) / 2 - 260, top: 966, width: 520, textAlign: 'center', opacity: on, transform: `translateY(${(1 - on) * 12}px)` }}>
+      <span style={{ display: 'inline-block', fontFamily: SPECTRAL, fontWeight: 500, fontSize: 25, lineHeight: 1.3, color: C.bone, background: C.ink2, border: `1px solid ${C[k]}`, borderRadius: 3, padding: '9px 18px' }}>{text}</span>
+    </div>
+  );
+};
+
+// the step reel: previous, current, next; the current one centred and open, the others in fog
+const Reel: React.FC<{ f: number; show: number }> = ({ f, show }) => {
+  const idx = smooth(f, 14, sceneAt);
+  return (
+    <div style={{ position: 'absolute', left: 900, top: 0, width: 900, height: H, opacity: show, WebkitMaskImage: 'linear-gradient(transparent 14%, #000 34%, #000 66%, transparent 86%)', maskImage: 'linear-gradient(transparent 14%, #000 34%, #000 66%, transparent 86%)' }}>
+      {STEPS.map((st, i) => {
+        const d = i - idx, ad = Math.abs(d); if (ad > 2.2) return null;
+        const open = Math.max(0, 1 - ad * 2), y = H / 2 + d * 190 + Math.sign(d) * Math.min(ad, 1) * 120;
+        return (
+          <div key={i} style={{ position: 'absolute', left: 0, width: 760, top: y, transform: `translateY(-50%) scale(${1 - 0.05 * Math.min(ad, 1)})`, transformOrigin: 'left center',
+            opacity: 0.35 + 0.65 * open, border: `1px solid ${open > 0.5 ? 'rgba(181,87,76,.7)' : C.line}`, borderRadius: 12, padding: `22px ${st.art && open > 0 ? 24 + 150 * open : 26}px 22px 26px`,
+            background: open > 0.5 ? C.ink2 : 'rgba(24,21,19,.7)', boxSizing: 'border-box' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+              <span style={{ fontFamily: FELL, fontSize: 32, color: C.blood, lineHeight: 1 }}>{i + 1}</span>
+              <span style={{ fontFamily: FELL, fontSize: 42, color: '#f1eadc', lineHeight: 1.15 }}>{st.title}</span>
+            </div>
+            {open > 0 && <div style={{ opacity: open, maxHeight: 400 * open, overflow: 'hidden' }}>
+              <div style={{ fontFamily: SPECTRAL, fontSize: 28, lineHeight: 1.45, color: C.bone2, marginTop: 12 }}>{st.what}</div>
+              <div style={{ fontFamily: SPECTRAL, fontSize: 24, lineHeight: 1.4, color: C.bone, borderLeft: `3px solid ${C.blood}`, paddingLeft: 14, marginTop: 14 }}>
+                <i style={{ color: C.muted }}>Under the hood: </i>{st.tech}</div>
+            </div>}
+            {st.art && open > 0 && <Img src={staticFile(`art/${st.art}`)} style={{ position: 'absolute', right: -8, top: '50%', width: 140, height: 233, marginTop: -116, borderRadius: 9, objectFit: 'cover',
+              boxShadow: '0 0 0 1px #3a332d, 0 18px 40px rgba(0,0,0,.7)', transform: `rotate(${6 * open}deg) translateY(${(1 - open) * 30}px)`, opacity: open }} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// the caption over the phones' empty lower half when all three matter
+const CaptionBar: React.FC<{ f: number; show: number }> = ({ f, show }) => {
+  const barAt = (g: number) => { const { scene, src } = at(g); return scene < 0 ? undefined : pick(SCENES[scene].bar, src); };
+  const b = barAt(f) ?? barAt(f - 20) ?? barAt(f + 20);
+  if (!b || show < 0.01) return null;
+  const n = sceneAt(f) + 1, swap = smooth(f, 8, g => (barAt(g)?.title === b.title ? 1 : 0));
+  return (
+    <div style={{ position: 'absolute', left: (W - 1100) / 2, top: 846 + (1 - show) * 30, width: 1100, height: 170, display: 'flex', gap: 30, alignItems: 'center', opacity: show,
+      background: 'rgba(24,21,19,.92)', border: '1px solid rgba(181,87,76,.6)', borderRadius: 12, overflow: 'hidden', boxShadow: '0 24px 60px rgba(0,0,0,.8)' }}>
+      <Img src={staticFile(`art/${b.art}`)} style={{ width: 180, height: '100%', objectFit: 'cover', flex: 'none' }} />
+      <div style={{ flex: 1, paddingRight: 30, opacity: swap }}>
+        <span style={{ fontFamily: FELL, fontSize: 32, color: C.blood, marginRight: 12 }}>{n}</span>
+        <span style={{ fontFamily: FELL, fontSize: 42, color: '#f1eadc' }}>{b.title}</span>
+        <div style={{ fontFamily: SPECTRAL, fontSize: 27, lineHeight: 1.4, color: C.bone2, marginTop: 8 }}>{b.line}</div>
+      </div>
+      <span style={{ position: 'absolute', right: 22, top: 16, fontFamily: SPECTRAL, fontStyle: 'italic', fontSize: 21, color: C.muted }}>{n} of 7</span>
+    </div>
+  );
+};
+
+const Fog: React.FC<{ f: number }> = ({ f }) => {
+  const bank = (b: number, op: number, top: boolean, dx: number): React.CSSProperties => ({ position: 'absolute', left: '-20%', width: '140%', height: top ? '38%' : '50%', [top ? 'top' : 'bottom']: top ? '-20%' : '-14%',
+    filter: 'blur(46px)', opacity: op, transform: `translateX(${Math.sin((f + b) / 160) * dx}px)`,
+    background: 'radial-gradient(40% 60% at 20% 60%,#9aa3a8,transparent 70%),radial-gradient(35% 50% at 60% 70%,#7f878c,transparent 70%),radial-gradient(30% 45% at 90% 55%,#a9b0b3,transparent 70%)' });
+  return <><div style={bank(0, 0.22, false, 60)} /><div style={bank(300, 0.1, true, 40)} /></>;
+};
 
 export const Demo: React.FC = () => {
   const f = useCurrentFrame();
-  const fade = interpolate(f, [0, 12], [0, 1], { extrapolateRight: 'clamp' }) * interpolate(f, [TOTAL - 18, TOTAL - 1], [1, 0], { extrapolateLeft: 'clamp' });
-  // the camera glides between framings: the average of the last 22 frames' targets, averaged once more for a soft start and stop
-  const N = 22, avg = (g: number) => { const a = [0, 0, 0]; for (let h = g - N + 1; h <= g; h++) { const c = camTarget(Math.max(0, h)); a[0] += c[0]; a[1] += c[1]; a[2] += c[2]; } return a.map(v => v / N); };
-  const cam = [0, 0, 0]; for (let g = f - 7; g <= f; g++) { const c = avg(Math.max(0, g)); cam[0] += c[0] / 8; cam[1] += c[1] / 8; cam[2] += c[2] / 8; }
-  const [cx, cy, sc] = cam;
-  const card = cardAt(f), cam0 = camOf(f), side = cam0 && cam0.k !== 'pair' ? cam0.side : null;
-  const key = card.title + (side || 'low');
-  const on = eased(f, 10, g => { const c2 = cardAt(g), k2 = camOf(g); return c2.title + (k2 && k2.k !== 'pair' ? k2.side : 'low') === key ? 1 : 0; });
+  const fade = interpolate(f, [0, 10], [0, 1], { extrapolateRight: 'clamp' }) * interpolate(f, [TOTAL - 18, TOTAL - 1], [1, 0], { extrapolateLeft: 'clamp' });
+  // intro: the title holds, then breaks into the three views, which settle above their phones
+  const t0 = Math.round(INTRO * FPS);
+  const title = interpolate(f, [4, 16, t0 - 32, t0 - 24], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const views = interpolate(f, [24, 34], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const fly = interpolate(f, [t0 - 26, t0 - 4], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: t => t * t * (3 - 2 * t) });
+  const phonesIn = interpolate(f, [t0 - 20, t0], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const three = smooth(f, 14, g => (layAt(g) === 'three' ? 1 : 0));
+  const one = smooth(f, 14, g => { const l = layAt(g); return l !== 'three' && l !== 'title' ? 1 : 0; });
   return (
-    <AbsoluteFill style={{ background: C.ink, backgroundImage: 'radial-gradient(1000px 650px at 50% -10%, rgba(232,225,213,.05), transparent 60%), radial-gradient(900px 600px at 50% 115%, rgba(122,46,42,.18), transparent 60%)', opacity: fade, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, transformOrigin: '0 0', transform: `translate(${W / 2 - sc * cx}px, ${H / 2 - sc * cy}px) scale(${sc})` }}>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: TOP, display: 'flex', justifyContent: 'center', gap: GAP }}>
-          {PHONES.map(p => <Phone key={p.k} k={p.k} f={f} label={p.label} sub={p.sub} />)}
-        </div>
-      </div>
-      <div style={{ position: 'absolute', inset: 0, opacity: on, transform: `translateY(${(1 - on) * 18}px)` }}>
-        {side ? <SideCard c={card} side={side} /> : <LowCard c={card} />}
-      </div>
+    <AbsoluteFill style={{ background: C.ink, backgroundImage: 'radial-gradient(1300px 700px at 50% -10%, rgba(232,225,213,.05), transparent 60%), radial-gradient(1200px 650px at 50% 115%, rgba(122,46,42,.2), transparent 60%)', opacity: fade, overflow: 'hidden' }}>
+      <Fog f={f} />
+      <Reel f={f} show={one} />
+      {ALL.map(k => <Phone key={k} k={k} f={f} intro={phonesIn} />)}
+      {ALL.map(k => <Label key={k} k={k} f={f} intro={f < t0 ? views : 1} fly={fly} />)}
+      <Tag f={f} />
+      <CaptionBar f={f} show={three * (f < t0 ? 0 : 1)} />
+      {title > 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: 420, textAlign: 'center', opacity: title, transform: `translateY(${(1 - title) * 14}px)` }}>
+        <div style={{ fontFamily: FELL, fontSize: 104, color: '#f1eadc', lineHeight: 1.05 }}>Each phone is one identity.</div>
+      </div>}
     </AbsoluteFill>
   );
 };
