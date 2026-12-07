@@ -26,7 +26,7 @@ type Seg = [from: number, to: number, rate: number, hold?: number];
 // Layout: one phone large on the left with the step reel, or all three phones across the screen with a caption bar.
 type Lay = 'three' | Who;
 type Bar = { title: string; line: string; art: string };
-type Scene = { clip?: string; segs: Seg[]; lay: [at: number, lay: Lay][]; tag?: [at: number, text: string][]; bar?: [at: number, bar: Bar][] };
+type Scene = { clip?: string; candle?: { title: string; line: string }; segs: Seg[]; lay: [at: number, lay: Lay][]; tag?: [at: number, text: string][]; bar?: [at: number, bar: Bar][] };
 
 const mc = marksCard as Record<string, number>;
 const SCENES: Scene[] = [
@@ -37,14 +37,16 @@ const SCENES: Scene[] = [
     lay: [[0, 'three']],
     bar: [[0, { title: 'One roll, every phone', line: 'Vivian rolls once; all three phones play the same throw.', art: 'back_event.png' }]] },
   // recorded on its own (record-card.mjs): Vivian slides the letter bar to O and takes the card
-  { clip: 'hero-card', segs: [[1.0, mc.scrub_end + 0.1, 1.4], [mc.scrub_end + 0.1, mc.open - 0.2, 2.2], [mc.open - 0.2, mc.add - 0.1, 1.5], [mc.add - 0.1, mc.add - 0.1, 0, 0.3], [mc.add - 0.1, mc.add + 2, 1]],
+  { clip: 'hero-card', segs: [[1.0, mc.scrub_end + 0.1, 1.4], [mc.scrub_end + 0.1, mc.open - 0.2, 2.2], [mc.open - 0.2, mc.add - 0.1, 1.8], [mc.add - 0.1, mc.add - 0.1, 0, 0.25], [mc.add - 0.1, mc.add + 2, 1.2]],
     lay: [[0, 'hero']], tag: [[0, 'Finds her new card by its first letter']] },
-  { segs: [[m.haunt, 11.0, 2], [11.0, 13.0, 1], [16.6, 19.0, 1]],
+  { segs: [[m.haunt, 11.0, 1.6], [11.0, 13.0, 1], [16.6, 19.0, 1]],
     lay: [[0, 'hero']], tag: [[0, 'Reads the heroes’ book']] },
-  { segs: [[m.ruling - 0.1, m.silence + 0.1, 1], [m.silence + 0.1, m.silence + 1.8, 1], [m.silence + 1.8, m.verdict - 0.1, 3],
+  // the scene opens on a held frame under candlelight: what the table is arguing about
+  { candle: { title: 'The table can’t agree.', line: 'Longfellow dragged Vivian into the flood. Does she still roll for the water?' },
+    segs: [[m.ruling - 0.1, m.ruling - 0.1, 0, 3.4], [m.ruling - 0.1, m.silence + 0.1, 1], [m.silence + 0.1, m.silence + 0.7, 1], [m.silence + 0.7, m.silence + 0.7, 0, 0.5], [m.silence + 0.7, m.silence + 1.8, 1], [m.silence + 1.8, m.verdict - 0.1, 3],
       [m.verdict - 0.1, m.verdict + 1, 1], [m.verdict + 1, m.verdict + 3.5, 2], [m.verdict + 3.5, m.verdict + 5.5, 1]],
     lay: [[0, 'hero'], [m.silence - 0.1, 'three']], tag: [[0, 'Pulled into the flood: does she still roll?']],
-    bar: [[0, { title: 'Silence on every phone', line: 'The AI referee checks both secret books.', art: 'back_omen.png' }],
+    bar: [[0, { title: 'Silence on every phone', line: 'Every phone waits while the AI referee checks both secret books.', art: 'back_omen.png' }],
       [m.verdict - 0.1, { title: 'One ruling, every phone', line: 'Vivian asks if she still rolls. The same straight answer reaches all three phones.', art: 'back_omen.png' }]] },
   { segs: [[25.4, m.traitor_ask, 2.5], [m.traitor_ask, m.traitor_ask_end - 1.2, 2], [m.traitor_ask_end - 1.2, m.traitor_ask_end, 1]],
     lay: [[0, 'traitor']], tag: [[0, 'Plotting: can the Wet Rope drag Vivian into the flood?']] },
@@ -253,6 +255,28 @@ const CaptionBar: React.FC<{ f: number; show: number }> = ({ f, show }) => {
   );
 };
 
+// candlelight: the screen darkens, a warm glow flickers up and the words light one by one
+const Candle: React.FC<{ f: number }> = ({ f }) => {
+  const i = CUT.findIndex(c => f >= c.start && f < c.start + nf(c.seg)); if (i < 0) return null;
+  const c = CUT[i], sc = SCENES[c.scene]; if (!sc.candle || c !== CUT.find(x => x.scene === c.scene)) return null;
+  const t = f - c.start, n = nf(c.seg);
+  const on = Math.min(1, t / 8, (n - t) / 10);
+  const glow = Math.min(1, t / 14) * (0.85 + 0.1 * Math.sin(t / 2.3) + 0.05 * Math.sin(t / 0.9));
+  const lit = (text: string, from: number, per: number, style: React.CSSProperties) => (
+    <div style={style}>{[...text].map((ch, j) => { const a = Math.max(0, Math.min(1, (t - from - j * per) / 5));
+      return <span key={j} style={{ opacity: a, textShadow: `0 0 ${18 * (1 - a) + 6}px rgba(232,185,106,${0.9 * (1 - a) + 0.25})` }}>{ch}</span>; })}</div>);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: on, background: 'rgba(8,6,5,.94)' }}>
+      <div style={{ position: 'absolute', left: W / 2 - 700, top: H / 2 - 420, width: 1400, height: 840, borderRadius: '50%', opacity: glow,
+        background: 'radial-gradient(closest-side, rgba(232,185,106,.22), rgba(181,87,76,.08) 55%, transparent)' }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 410, textAlign: 'center' }}>
+        {lit(sc.candle.title, 6, 0.9, { fontFamily: FELL, fontSize: 96, color: '#f1eadc', lineHeight: 1.1 })}
+        {lit(sc.candle.line, 26, 0.55, { fontFamily: SPECTRAL, fontSize: 36, color: C.bone2, marginTop: 26 })}
+      </div>
+    </div>
+  );
+};
+
 const Fog: React.FC<{ f: number }> = ({ f }) => {
   const bank = (b: number, op: number, top: boolean, dx: number): React.CSSProperties => ({ position: 'absolute', left: '-20%', width: '140%', height: top ? '38%' : '50%', [top ? 'top' : 'bottom']: top ? '-20%' : '-14%',
     filter: 'blur(46px)', opacity: op, transform: `translateX(${Math.sin((f + b) / 160) * dx}px)`,
@@ -280,6 +304,7 @@ export const Demo: React.FC = () => {
       {ALL.map(k => <Label key={k} k={k} f={f} intro={f < t0 ? views : 1} fly={fly} />)}
       <Tag f={f} />
       <CaptionBar f={f} show={three * (f < t0 ? 0 : 1)} />
+      <Candle f={f} />
       {title > 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: 420, textAlign: 'center', opacity: title, transform: `translateY(${(1 - title) * 14}px)` }}>
         <div style={{ fontFamily: FELL, fontSize: 104, color: '#f1eadc', lineHeight: 1.05 }}>Each phone is one identity.</div>
       </div>}

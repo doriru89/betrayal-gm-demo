@@ -6,13 +6,13 @@ Betrayal GM is a phone app I built for my board game group's *Betrayal at House 
 
 The app's answer: **one AI referee reads both secret books, and each player's phone shows only its own side.** Players read their own book, ask the referee privately, call a table ruling that appears on every phone, roll shared dice, and see everyone's traits and cards.
 
-The page has a 44-second recording of three phones at one table (the GM, a hero, the traitor), each step explained in the video; the live demo puts the same three phones in your browser.
+The page has a 47-second recording of three phones at one table (the GM, a hero, the traitor), each step explained in the video; the live demo puts the same three phones in your browser.
 
 ## What's in this repo
 
 | Path | What it is |
 |---|---|
-| `index.html` | The page: what the app is, the 44-second recording |
+| `index.html` | The page: what the app is, the 47-second recording |
 | `play.html` | The live demo: three phones in one room |
 | `app/` | The real app's front end (`index.html`, `static/`), with its interface translated to English. Apart from that, relative paths and four marked demo lines (load the fake server, `?as=` phones, suggested questions, 1-second polling), it is the code my friends use |
 | `app/demo/mock-server.js` | Stands in for the Python server: it catches the front end's `fetch('/api/...')` calls and answers with the same JSON. The room is kept in `localStorage`, so the three phone frames share it |
