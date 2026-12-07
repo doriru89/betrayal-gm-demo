@@ -37,7 +37,7 @@ const SCENES: Scene[] = [
     lay: [[0, 'three']],
     bar: [[0, { title: 'One roll, every phone', line: 'Vivian rolls once; all three phones play the same throw.', art: 'back_event.png' }]] },
   // recorded on its own (record-card.mjs): Vivian slides the letter bar to O and takes the card
-  { clip: 'hero-card', segs: [[1.0, mc.scrub_end + 0.1, 1], [mc.scrub_end + 0.1, mc.open - 0.2, 1.5], [mc.open - 0.2, mc.add - 0.1, 1], [mc.add - 0.1, mc.add - 0.1, 0, 0.5], [mc.add - 0.1, mc.add + 2, 1]],
+  { clip: 'hero-card', segs: [[1.0, mc.scrub_end + 0.1, 1.4], [mc.scrub_end + 0.1, mc.open - 0.2, 2.2], [mc.open - 0.2, mc.add - 0.1, 1.5], [mc.add - 0.1, mc.add - 0.1, 0, 0.3], [mc.add - 0.1, mc.add + 2, 1]],
     lay: [[0, 'hero']], tag: [[0, 'Finds her new card by its first letter']] },
   { segs: [[m.haunt, 11.0, 2], [11.0, 13.0, 1], [16.6, 19.0, 1]],
     lay: [[0, 'hero']], tag: [[0, 'Reads the heroes’ book']] },
@@ -137,6 +137,19 @@ const Finger: React.FC<{ f: number }> = ({ f }) => {
   return <div style={{ position: 'absolute', left: q[1] - 24, top: q[2] - 24, width: 48, height: 48, borderRadius: '50%', border: '3px solid rgba(232,225,213,.95)', background: 'rgba(232,225,213,.25)' }} />;
 };
 
+// taps on "Ask the referee" get a bigger answer: an oxblood glow and two rings that spread out
+const ASKS: [Who, number, number, number][] = [['hero', 54.755, 55, 808], ['traitor', 29.324, 280, 797]];
+const AskPulse: React.FC<{ f: number; fo: number | null; x: number; y: number }> = ({ f, fo, x, y }) => {
+  if (fo === null || f < fo || f > fo + 26) return null;
+  const p = (f - fo) / 26;
+  const ring = (d: number) => { const q = Math.min(1, Math.max(0, (p - d) / (1 - d))); const r = 20 + 110 * (1 - (1 - q) * (1 - q));
+    return <div style={{ position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', border: `${4 - 2 * q}px solid rgba(214,120,104,${1 - q})` }} />; };
+  return <>
+    <div style={{ position: 'absolute', left: x - 90, top: y - 90, width: 180, height: 180, borderRadius: '50%', background: `radial-gradient(closest-side, rgba(181,87,76,${0.55 * (1 - p)}), transparent)` }} />
+    {ring(0)}{ring(0.25)}
+  </>;
+};
+
 const Phone: React.FC<{ k: Who; f: number; intro: number }> = ({ k, f, intro }) => {
   const [x, y, s, o0] = [0, 1, 2, 3].map(j => smooth(f, MOVE, g => target(g, k)[j]));
   const o = o0 * intro;
@@ -150,6 +163,7 @@ const Phone: React.FC<{ k: Who; f: number; intro: number }> = ({ k, f, intro }) 
             return <div key={file + i} style={{ position: 'absolute', left: tx - r, top: ty - r, width: 2 * r, height: 2 * r, borderRadius: '50%',
               border: '3px solid rgba(232,225,213,.95)', background: `rgba(232,225,213,${0.28 * (1 - p)})`, opacity: 1 - p * p }} />; }))}
           {k === 'hero' && <Finger f={f} />}
+          {ASKS.filter(a => a[0] === k).map(([, t, tx, ty]) => <AskPulse key={t} f={f} fo={frameOf(t, k)} x={tx} y={ty} />)}
         </div>
       </div>
     </div>
